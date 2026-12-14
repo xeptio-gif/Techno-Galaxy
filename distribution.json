@@ -25,7 +25,7 @@
                                                          },
                                             "subModules":  [
                                                                {
-                                                                   "id":  "1.20.1-47.4.28",
+                                                                   "id": "1.20.1-forge-47.4.28",
                                                                    "name":  "Minecraft Forge (version.json)",
                                                                    "type":  "VersionManifest",
                                                                    "artifact":  {
