@@ -1,0 +1,609 @@
+{
+    "version":  "1.0.0",
+    "rss":  "https://www.minecraft.net/en-us/feeds/community-content/rss",
+    "servers":  [
+                    {
+                        "id":  "Techno-Galaxy-1.20.1",
+                        "name":  "Techno-Galaxy",
+                        "description":  "Industrie et exploration spatiale - Create \u0026 Ad Astra",
+                        "icon": "https://raw.githubusercontent.com/xeptio-gif/Techno-Galaxy/main/icon.png",
+                        "version":  "1.0.0",
+                        "address":  "node.techno-galaxy.oraheberg.ovh:2002",
+                        "minecraftVersion":  "1.20.1",
+                        "mainServer":  true,
+                        "autoconnect":  true,
+                        "modules":  [
+                                        {
+                                            "id":  "net.minecraftforge:lowcodelanguage:1.20.1-47.4.28",
+                                            "name":  "Minecraft Forge (lowcodelanguage)",
+                                            "type":  "ForgeHosted",
+                                            "classpath":  true,
+                                            "artifact":  {
+                                                             "size":  7394,
+                                                             "MD5":  "47e6805885dfb295beba801e763c3435",
+                                                             "url":  "https://maven.minecraftforge.net/net/minecraftforge/lowcodelanguage/1.20.1-47.4.28/lowcodelanguage-1.20.1-47.4.28.jar"
+                                                         },
+                                            "subModules":  [
+                                                               {
+                                                                   "id":  "1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (version.json)",
+                                                                   "type":  "VersionManifest",
+                                                                   "artifact":  {
+                                                                                    "size":  16629,
+                                                                                    "MD5":  "384e730fa46ecdc3552876d65094cc2b",
+                                                                                    "url":  "http://localhost:8080/repo/versions/1.20.1-forge-47.4.28/1.20.1-forge-47.4.28.json"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:fmlcore:1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (fmlcore)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  true,
+                                                                   "artifact":  {
+                                                                                    "size":  118908,
+                                                                                    "MD5":  "30df1efd5e51e01c88f71eb63caedbfb",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/1.20.1-47.4.28/fmlcore-1.20.1-47.4.28.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:javafmllanguage:1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (javafmllanguage)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  true,
+                                                                   "artifact":  {
+                                                                                    "size":  16850,
+                                                                                    "MD5":  "e60d0defc73d4c52edec80c13766ba88",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/1.20.1-47.4.28/javafmllanguage-1.20.1-47.4.28.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:mclanguage:1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (mclanguage)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  true,
+                                                                   "artifact":  {
+                                                                                    "size":  4994,
+                                                                                    "MD5":  "afa8e7c5828b003340a18bdbf1c2daf1",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/mclanguage/1.20.1-47.4.28/mclanguage-1.20.1-47.4.28.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:forge:1.20.1-47.4.28:universal",
+                                                                   "name":  "Minecraft Forge (universal jar)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  false,
+                                                                   "artifact":  {
+                                                                                    "size":  2517355,
+                                                                                    "MD5":  "27d8f613d87e7cf84dcaad1fdfdb94dc",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-universal.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:forge:1.20.1-47.4.28:client",
+                                                                   "name":  "Minecraft Forge (client jar)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  false,
+                                                                   "artifact":  {
+                                                                                    "size":  4848997,
+                                                                                    "MD5":  "75f4c350e4a59847e1a410b21dc35508",
+                                                                                    "url":  "http://localhost:8080/repo/lib/net/minecraftforge/forge/1.20.1-47.4.28/forge-1.20.1-47.4.28-client.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraft:client:1.20.1-20230612.114412:srg",
+                                                                   "name":  "Minecraft Forge (client srg)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  false,
+                                                                   "artifact":  {
+                                                                                    "size":  18842082,
+                                                                                    "MD5":  "8bfacfba4f54cda741019756165c5ecf",
+                                                                                    "url":  "http://localhost:8080/repo/lib/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-srg.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraft:client:1.20.1-20230612.114412:slim",
+                                                                   "name":  "Minecraft Forge (client slim)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  false,
+                                                                   "artifact":  {
+                                                                                    "size":  12592249,
+                                                                                    "MD5":  "28edebec7b5a007bc9961ee9bab4d764",
+                                                                                    "url":  "http://localhost:8080/repo/lib/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-slim.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraft:client:1.20.1-20230612.114412:extra",
+                                                                   "name":  "Minecraft Forge (client extra)",
+                                                                   "type":  "Library",
+                                                                   "classpath":  false,
+                                                                   "artifact":  {
+                                                                                    "size":  10436626,
+                                                                                    "MD5":  "da6bb1a2c23108392fd6c103da40867c",
+                                                                                    "url":  "http://localhost:8080/repo/lib/net/minecraft/client/1.20.1-20230612.114412/client-1.20.1-20230612.114412-extra.jar"
+                                                                                },
+                                                                   "subModules":  [
+
+                                                                                  ]
+                                                               },
+                                                               {
+                                                                   "id":  "cpw.mods:securejarhandler:2.1.10",
+                                                                   "name":  "Minecraft Forge (securejarhandler)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  88749,
+                                                                                    "MD5":  "d9ff48d1c68388270388b803fa42611e",
+                                                                                    "url":  "https://maven.minecraftforge.net/cpw/mods/securejarhandler/2.1.10/securejarhandler-2.1.10.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.ow2.asm:asm:9.9.1",
+                                                                   "name":  "Minecraft Forge (asm)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  126252,
+                                                                                    "MD5":  "1888ad1f49038441bb2d12aa6dffe396",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/ow2/asm/asm/9.9.1/asm-9.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.ow2.asm:asm-commons:9.9.1",
+                                                                   "name":  "Minecraft Forge (asm-commons)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  75010,
+                                                                                    "MD5":  "7e0ef716c43d92d29e666f820df24e2c",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/ow2/asm/asm-commons/9.9.1/asm-commons-9.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.ow2.asm:asm-tree:9.9.1",
+                                                                   "name":  "Minecraft Forge (asm-tree)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  51963,
+                                                                                    "MD5":  "7eb17cd0d09b03fbe473e51edfc6e4d2",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/ow2/asm/asm-tree/9.9.1/asm-tree-9.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.ow2.asm:asm-util:9.9.1",
+                                                                   "name":  "Minecraft Forge (asm-util)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  94643,
+                                                                                    "MD5":  "fd4d359daf227302ab9cefd36476ca72",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/ow2/asm/asm-util/9.9.1/asm-util-9.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.ow2.asm:asm-analysis:9.9.1",
+                                                                   "name":  "Minecraft Forge (asm-analysis)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  35170,
+                                                                                    "MD5":  "68bd4a0266ad181cfca3f1603401ca68",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/ow2/asm/asm-analysis/9.9.1/asm-analysis-9.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:accesstransformers:8.0.4",
+                                                                   "name":  "Minecraft Forge (accesstransformers)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  77756,
+                                                                                    "MD5":  "f0d3533f9437ba4428eaee9f28f7ecd9",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/accesstransformers/8.0.4/accesstransformers-8.0.4.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.antlr:antlr4-runtime:4.9.1",
+                                                                   "name":  "Minecraft Forge (antlr4-runtime)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  337868,
+                                                                                    "MD5":  "0dcc4b860d5d8d2852ab94d58c56ca2d",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/antlr/antlr4-runtime/4.9.1/antlr4-runtime-4.9.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:eventbus:6.2.33",
+                                                                   "name":  "Minecraft Forge (eventbus)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  64014,
+                                                                                    "MD5":  "0b419ea48f46de30ee4e6241e4fdf9d4",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/eventbus/6.2.33/eventbus-6.2.33.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:forgespi:7.0.1",
+                                                                   "name":  "Minecraft Forge (forgespi)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  29831,
+                                                                                    "MD5":  "bd34d20287dc95201fe9475a8bbc2540",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/forgespi/7.0.1/forgespi-7.0.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:coremods:5.2.4",
+                                                                   "name":  "Minecraft Forge (coremods)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  31872,
+                                                                                    "MD5":  "5295505357ba9b98450c5e3121f82191",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/coremods/5.2.4/coremods-5.2.4.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "cpw.mods:modlauncher:10.0.9",
+                                                                   "name":  "Minecraft Forge (modlauncher)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  130343,
+                                                                                    "MD5":  "07507d18d72661f8ae6a5da75bbf35be",
+                                                                                    "url":  "https://maven.minecraftforge.net/cpw/mods/modlauncher/10.0.9/modlauncher-10.0.9.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:unsafe:0.2.0",
+                                                                   "name":  "Minecraft Forge (unsafe)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  2834,
+                                                                                    "MD5":  "2d1016ebe4c1a63dd50a59d26bd12db1",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/unsafe/0.2.0/unsafe-0.2.0.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:mergetool:1.1.5:api",
+                                                                   "name":  "Minecraft Forge (mergetool)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  2572,
+                                                                                    "MD5":  "8df9c5bf87d004ddb884eca99bc2a4b1",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/mergetool/1.1.5/mergetool-1.1.5-api.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "com.electronwill.night-config:core:3.6.4",
+                                                                   "name":  "Minecraft Forge (core)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  199834,
+                                                                                    "MD5":  "d83ab07267e402131fb93d899a57f5cd",
+                                                                                    "url":  "https://maven.minecraftforge.net/com/electronwill/night-config/core/3.6.4/core-3.6.4.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "com.electronwill.night-config:toml:3.6.4",
+                                                                   "name":  "Minecraft Forge (toml)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  31816,
+                                                                                    "MD5":  "bc95d0709fff2164b01fd09fbc988be8",
+                                                                                    "url":  "https://maven.minecraftforge.net/com/electronwill/night-config/toml/3.6.4/toml-3.6.4.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.apache.maven:maven-artifact:3.8.5",
+                                                                   "name":  "Minecraft Forge (maven-artifact)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  58077,
+                                                                                    "MD5":  "ce473b0d9fbfd10fe147f03fe8707d67",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/apache/maven/maven-artifact/3.8.5/maven-artifact-3.8.5.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.jodah:typetools:0.6.3",
+                                                                   "name":  "Minecraft Forge (typetools)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  18281,
+                                                                                    "MD5":  "d4a375bf382f726cf1a650ccb38a736c",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/jodah/typetools/0.6.3/typetools-0.6.3.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecrell:terminalconsoleappender:1.2.0",
+                                                                   "name":  "Minecraft Forge (terminalconsoleappender)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  15977,
+                                                                                    "MD5":  "679363fa893293791e55a21f81342f87",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecrell/terminalconsoleappender/1.2.0/terminalconsoleappender-1.2.0.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.jline:jline-reader:3.12.1",
+                                                                   "name":  "Minecraft Forge (jline-reader)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  150765,
+                                                                                    "MD5":  "a2e7b012cd9802f83321187409174a94",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/jline/jline-reader/3.12.1/jline-reader-3.12.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.jline:jline-terminal:3.12.1",
+                                                                   "name":  "Minecraft Forge (jline-terminal)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  211712,
+                                                                                    "MD5":  "3c52be5ab5e3847be6e62269de924cb0",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/jline/jline-terminal/3.12.1/jline-terminal-3.12.1.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.spongepowered:mixin:0.8.5",
+                                                                   "name":  "Minecraft Forge (mixin)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  1089277,
+                                                                                    "MD5":  "19b3a2ae9e445a6e626fd7d1648cfcb8",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/spongepowered/mixin/0.8.5/mixin-0.8.5.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "org.openjdk.nashorn:nashorn-core:15.4",
+                                                                   "name":  "Minecraft Forge (nashorn-core)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  2167292,
+                                                                                    "MD5":  "a9b3360e6a486cf62c1952c7816b7d97",
+                                                                                    "url":  "https://maven.minecraftforge.net/org/openjdk/nashorn/nashorn-core/15.4/nashorn-core-15.4.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:JarJarSelector:0.3.19",
+                                                                   "name":  "Minecraft Forge (JarJarSelector)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  17374,
+                                                                                    "MD5":  "2bb6cbe0e6c6fbcd8f92d2e6b1ea678e",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/JarJarSelector/0.3.19/JarJarSelector-0.3.19.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:JarJarMetadata:0.3.19",
+                                                                   "name":  "Minecraft Forge (JarJarMetadata)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  15895,
+                                                                                    "MD5":  "9633546d299d4282ca68d10582be1c8f",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/JarJarMetadata/0.3.19/JarJarMetadata-0.3.19.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "cpw.mods:bootstraplauncher:1.1.2",
+                                                                   "name":  "Minecraft Forge (bootstraplauncher)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  8284,
+                                                                                    "MD5":  "48f5255aa337344c467c0150d347813d",
+                                                                                    "url":  "https://maven.minecraftforge.net/cpw/mods/bootstraplauncher/1.1.2/bootstraplauncher-1.1.2.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:JarJarFileSystems:0.3.19",
+                                                                   "name":  "Minecraft Forge (JarJarFileSystems)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  32195,
+                                                                                    "MD5":  "c2be1a88b63eb1b58b00ab6e498cd97d",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/JarJarFileSystems/0.3.19/JarJarFileSystems-0.3.19.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:fmlloader:1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (fmlloader)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  270955,
+                                                                                    "MD5":  "ed8c927a9604ea95fcd80e155fa09ceb",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/1.20.1-47.4.28/fmlloader-1.20.1-47.4.28.jar"
+                                                                                }
+                                                               },
+                                                               {
+                                                                   "id":  "net.minecraftforge:fmlearlydisplay:1.20.1-47.4.28",
+                                                                   "name":  "Minecraft Forge (fmlearlydisplay)",
+                                                                   "type":  "Library",
+                                                                   "artifact":  {
+                                                                                    "size":  170512,
+                                                                                    "MD5":  "eb6c9b1a51fc133d55345ed72add8a02",
+                                                                                    "url":  "https://maven.minecraftforge.net/net/minecraftforge/fmlearlydisplay/1.20.1-47.4.28/fmlearlydisplay-1.20.1-47.4.28.jar"
+                                                                                }
+                                                               }
+                                                           ]
+                                        },
+                                        {
+                                            "id":  "earth.terrarium:ad_astra:1.15.4@jar",
+                                            "name":  "Ad Astra",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  10354890,
+                                                             "url":  "https://cdn.modrinth.com/data/3ufwT9JF/versions/AUgYW5MG/ad_astra-forge-1.20.1-1.15.4.jar",
+                                                             "MD5":  "7c86268f6a4165e4842ec160a528b651"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "net.blay09.mods:balm:7.3.44@jar",
+                                            "name":  "Balm",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  561741,
+                                                             "url":  "https://cdn.modrinth.com/data/MBAkmtvl/versions/dDN38ae7/balm-forge-1.20.1-7.3.44.jar",
+                                                             "MD5":  "05e9965a5b81cfad51778e86113665ea"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "earth.terrarium:botarium:2.2.0@jar",
+                                            "name":  "Botarium",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  140559,
+                                                             "url":  "https://cdn.modrinth.com/data/2u6LRnMa/versions/sRN61sQh/botarium-forge-1.20.1-2.2.0.jar",
+                                                             "MD5":  "cd30eee89d141c9fea8d15043e14e780"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "com.simibubi:create:6.0.8@jar",
+                                            "name":  "Create",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  19170905,
+                                                             "url":  "https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar",
+                                                             "MD5":  "6ebc5c57638c1678359eac65b924c310"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "org.thinkingstudio:forgematica:0.1.13-mc1.20.1@jar",
+                                            "name":  "Forgematica",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  997501,
+                                                             "url":  "https://cdn.modrinth.com/data/dCKRaeBC/versions/YncE2C0Y/Forgematica-0.1.13-mc1.20.1.jar",
+                                                             "MD5":  "8def10203e22c87e5820ecf2efd14184"
+                                                         },
+                                            "required":  {
+                                                             "value":  false
+                                                         }
+                                        },
+                                        {
+                                            "id":  "mezz.jei:jei:15.20.0.129@jar",
+                                            "name":  "Just Enough Items",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  1409642,
+                                                             "url":  "https://cdn.modrinth.com/data/u6dRKJwZ/versions/p7yZWpEg/jei-1.20.1-forge-15.20.0.129.jar",
+                                                             "MD5":  "a5192227a15e0fe0e367828b32c1f472"
+                                                         },
+                                            "required":  {
+                                                             "value":  false
+                                                         }
+                                        },
+                                        {
+                                            "id":  "org.thinkingstudio:mafglib:0.1.14-mc1.20.1@jar",
+                                            "name":  "MaFgLib",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  521709,
+                                                             "url":  "https://cdn.modrinth.com/data/SKI34J7B/versions/adXONMb5/MaFgLib-0.1.14-mc1.20.1.jar",
+                                                             "MD5":  "739a08ec65e3c5cdd5bfc64adc90947d"
+                                                         },
+                                            "required":  {
+                                                             "value":  false
+                                                         }
+                                        },
+                                        {
+                                            "id":  "com.teamresourceful:resourcefulconfig:2.1.0@jar",
+                                            "name":  "Resourcefulconfig",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  129306,
+                                                             "url":  "https://cdn.modrinth.com/data/M1953qlQ/versions/iktUkXe8/resourcefulconfig-forge-1.20.1-2.1.0.jar",
+                                                             "MD5":  "c493616a6becd57df228786e17832520"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "com.teamresourceful:resourcefullib:2.1.11@jar",
+                                            "name":  "Resourceful Lib",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  371671,
+                                                             "url":  "https://cdn.modrinth.com/data/G1hIVOrD/versions/BSonoRxL/resourcefullib-forge-1.20.1-2.1.11.jar",
+                                                             "MD5":  "23e43136110fbeb1dad8eb8bd56ff56b"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "mcjty.theoneprobe:theoneprobe:1.20.1-10.0.3@jar",
+                                            "name":  "The One Probe",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  331601,
+                                                             "url":  "https://cdn.modrinth.com/data/Eyw0UxEx/versions/r7iv0zP9/theoneprobe-1.20.1-10.0.3.jar",
+                                                             "MD5":  "f74ea4e49b2da827555de729b2be08a4"
+                                                         },
+                                            "required":  {
+                                                             "value":  false
+                                                         }
+                                        },
+                                        {
+                                            "id":  "fox.mods:tpa:2.1.1@jar",
+                                            "name":  "TPA",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  41776,
+                                                             "url":  "https://cdn.modrinth.com/data/pbGzLSUN/versions/boGEAVFP/TPA-forge-1.20.1-2.1.1.jar",
+                                                             "MD5":  "b4607dbd4d4fb0a182176fc6babd42c1"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "net.blay09.mods:waystones:14.1.21@jar",
+                                            "name":  "Waystones",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  536782,
+                                                             "url":  "https://cdn.modrinth.com/data/LOpKHB2A/versions/Y0IgdaoP/waystones-forge-1.20.1-14.1.21.jar",
+                                                             "MD5":  "d61d808c97ffd5a48c8b58969219b557"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "com.sk89q:worldedit:7.2.15+6463-5ca4dff@jar",
+                                            "name":  "WorldEdit",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  5825402,
+                                                             "url":  "https://cdn.modrinth.com/data/1u6JkXh5/versions/Wrlqaul6/worldedit-mod-7.2.15.jar",
+                                                             "MD5":  "bd0e7cff7896348faab92e43300d0639"
+                                                         }
+                                        },
+                                        {
+                                            "id":  "xaero.minimap:xaerominimap:25.2.10@jar",
+                                            "name":  "Xaero\u0027s Minimap",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  1723029,
+                                                             "url":  "https://cdn.modrinth.com/data/1bokaNcj/versions/VfhlV9am/Xaeros_Minimap_25.2.10_Forge_1.20.jar",
+                                                             "MD5":  "2b2bfaf3a1872b83c57aaa51c73f10d9"
+                                                         },
+                                            "required":  {
+                                                             "value":  false
+                                                         }
+                                        },
+                                        {
+                                            "id":  "net.mcreator:customrtp:1.0.0@jar",
+                                            "name":  "Customrtp",
+                                            "type":  "ForgeMod",
+                                            "artifact":  {
+                                                             "size":  642822,
+                                                             "url":  "https://mediafilez.forgecdn.net/files/8174/954/customrtp-1.1.0-forge-1.20.1.jar",
+                                                             "MD5":  "ac44535f962860ed62f24b2572498749"
+                                                         }
+                                        }
+                                    ]
+                    }
+                ]
+}
