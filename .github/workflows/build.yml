@@ -2,6 +2,15 @@ name: Build Techno-Galaxy
 
 on:
   workflow_dispatch:
+    inputs:
+      publication:
+        description: "Mode de publication"
+        required: true
+        default: "draft"
+        type: choice
+        options:
+          - draft
+          - release
 
 permissions:
   contents: read
@@ -66,10 +75,18 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLICATION_MODE: ${{ inputs.publication }}
         run: |
           VERSION=$(node -p "require('./package.json').version")
+
+          if [ "$PUBLICATION_MODE" = "draft" ]; then
+            MODE="--draft"
+          else
+            MODE="--latest"
+          fi
+
           gh release create "v$VERSION" release/* \
             --title "Techno-Galaxy $VERSION" \
             --generate-notes \
-            --draft \
+            "$MODE" \
             --target "$GITHUB_SHA"
