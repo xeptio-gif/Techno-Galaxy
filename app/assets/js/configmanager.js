@@ -9,7 +9,10 @@ const sysRoot = process.env.APPDATA || (process.platform == 'darwin' ? process.e
 
 const dataPath = path.join(sysRoot, '.techno-galaxy')
 
-const launcherDir = require('@electron/remote').app.getPath('userData')
+const launcherPathArguments = process.argv.filter(arg => arg.startsWith('--tg-user-data='))
+if (launcherPathArguments.length !== 1) throw new Error('Invalid launcher directory argument')
+const launcherDir = Buffer.from(launcherPathArguments[0].slice('--tg-user-data='.length), 'base64').toString('utf8')
+if (!path.isAbsolute(launcherDir) || launcherDir.includes(String.fromCharCode(0))) throw new Error('Invalid launcher directory')
 
 /**
  * Retrieve the absolute path of the launcher directory.
@@ -110,8 +113,64 @@ let config = null
 /**
  * Save the current configuration to a file.
  */
+const TokenStorage = require('./tokenstorage')
+
+function transformStoredTokens(source, transform) {
+    const copy = JSON.parse(JSON.stringify(source))
+
+    for(const account of Object.values(copy.authenticationDatabase || {})) {
+        if(account.accessToken != null) {
+            account.accessToken = transform(account.accessToken)
+        }
+
+        if(account.microsoft) {
+            if(account.microsoft.access_token != null) {
+                account.microsoft.access_token = transform(account.microsoft.access_token)
+            }
+
+            if(account.microsoft.refresh_token != null) {
+                account.microsoft.refresh_token = transform(account.microsoft.refresh_token)
+            }
+        }
+    }
+
+    return copy
+}
+
 exports.save = function(){
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 4), 'UTF-8')
+    const encryptedConfig = transformStoredTokens(
+        config, TokenStorage.encrypt
+    )
+
+    const temporaryPath = configPath + '.' +
+        require('crypto').randomUUID() + '.tmp'
+
+    try {
+        fs.writeFileSync(
+            temporaryPath,
+            JSON.stringify(encryptedConfig, null, 4),
+            {
+                encoding: 'UTF-8',
+                mode: 0o600,
+                flag: 'wx'
+            }
+        )
+
+        fs.renameSync(temporaryPath, configPath)
+
+    } catch(err) {
+        try {
+            fs.unlinkSync(temporaryPath)
+        } catch(cleanupError) {
+            // Temporary file cleanup failed.
+        }
+
+        logger.error('Unable to save secure configuration.')
+
+        throw new Error(
+            'Impossible de sauvegarder la configuration.'
+        )
+    }
 }
 
 /**
@@ -140,15 +199,39 @@ exports.load = function(){
             config = JSON.parse(fs.readFileSync(configPath, 'UTF-8'))
             doValidate = true
         } catch (err){
-            logger.error(err)
-            logger.info('Configuration file contains malformed JSON or is corrupt.')
-            logger.info('Generating a new configuration file.')
-            fs.ensureDirSync(path.join(configPath, '..'))
-            config = DEFAULT_CONFIG
-            exports.save()
+            logger.error('Unable to read configuration file.')
+
+            config = null
+
+            throw new Error(
+                'Configuration illisible. Le fichier original a ete conserve.'
+            )
         }
         if(doValidate){
-            config = validateKeySet(DEFAULT_CONFIG, config)
+            try {
+                config = transformStoredTokens(
+                    config, TokenStorage.decrypt
+                )
+
+                config = validateKeySet(DEFAULT_CONFIG, config)
+
+                const accounts = Object.values(
+                    config.authenticationDatabase || {}
+                )
+
+                if(accounts.length > 0 && !TokenStorage.isAvailable()) {
+                    throw new Error('Secure storage unavailable')
+                }
+
+            } catch(err) {
+                logger.error('Unable to unlock secure account storage.')
+
+                config = null
+
+                throw new Error(
+                    'Impossible de charger les comptes en toute securite.'
+                )
+            }
             exports.save()
         }
     }

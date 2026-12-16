@@ -126,8 +126,7 @@ function showFatalStartupError(){
                 Lang.queryJS('uibinder.startup.closeButton')
             )
             setOverlayHandler(() => {
-                const window = remote.getCurrentWindow()
-                window.close()
+                ipcRenderer.send('tg:window-action', 'close')
             })
             toggleOverlay(true)
         })

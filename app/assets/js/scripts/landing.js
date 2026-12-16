@@ -31,6 +31,7 @@ const {
 const DiscordWrapper          = require('./assets/js/discordwrapper')
 const ProcessBuilder          = require('./assets/js/processbuilder')
 const ForgeInstaller          = require('./assets/js/forgeinstaller')
+const DOMPurify               = require('dompurify')(window)
 
 // Launch Elements
 const launch_content          = document.getElementById('launch_content')
@@ -66,7 +67,7 @@ function toggleLaunchArea(loading){
  * @param {string} details The new text for the loading details.
  */
 function setLaunchDetails(details){
-    launch_details_text.innerHTML = details
+    launch_details_text.textContent = details
 }
 
 /**
@@ -77,7 +78,7 @@ function setLaunchDetails(details){
 function setLaunchPercentage(percent){
     launch_progress.setAttribute('max', 100)
     launch_progress.setAttribute('value', percent)
-    launch_progress_label.innerHTML = percent + '%'
+    launch_progress_label.textContent = percent + '%'
 }
 
 /**
@@ -86,7 +87,7 @@ function setLaunchPercentage(percent){
  * @param {number} percent Percentage (0-100)
  */
 function setDownloadPercentage(percent){
-    remote.getCurrentWindow().setProgressBar(percent/100)
+    ipcRenderer.send('tg:window-action', 'progress', percent/100)
     setLaunchPercentage(percent)
 }
 
@@ -153,7 +154,7 @@ function updateSelectedAccount(authUser){
             document.getElementById('avatarContainer').style.backgroundImage = `url('https://mc-heads.net/body/${authUser.uuid}/right')`
         }
     }
-    user_text.innerHTML = username
+    user_text.textContent = username
 }
 updateSelectedAccount(ConfigManager.getSelectedAccount())
 
@@ -164,20 +165,22 @@ function updateSelectedServer(serv){
     }
     ConfigManager.setSelectedServer(serv != null ? serv.rawServer.id : null)
     ConfigManager.save()
-    server_selection_button.innerHTML = '&#8226; ' + (serv != null ? serv.rawServer.name : Lang.queryJS('landing.noSelection'))
+    server_selection_button.textContent = '\u2022 ' + (serv != null ? serv.rawServer.name : Lang.queryJS('landing.noSelection'))
     if(getCurrentView() === VIEWS.settings){
         animateSettingsTabRefresh()
     }
     setLaunchEnabled(serv != null)
 }
 // Real text is set in uibinder.js on distributionIndexDone.
-server_selection_button.innerHTML = '&#8226; ' + Lang.queryJS('landing.selectedServer.loading')
+server_selection_button.textContent = '\u2022 ' + Lang.queryJS('landing.selectedServer.loading')
 server_selection_button.onclick = async e => {
     e.target.blur()
     await toggleServerSelection(true)
 }
 
 // Update Mojang Status Color
+function safeMojangColor(value) { return typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : "#808080" }
+
 const refreshMojangStatuses = async function(){
     loggerLanding.info('Refreshing Mojang Statuses..')
 
@@ -201,8 +204,8 @@ const refreshMojangStatuses = async function(){
         const service = statuses[i]
 
         const tooltipHTML = `<div class="mojangStatusContainer">
-            <span class="mojangStatusIcon" style="color: ${MojangRestAPI.statusToHex(service.status)};">&#8226;</span>
-            <span class="mojangStatusName">${service.name}</span>
+            <span class="mojangStatusIcon" style="color: ${safeMojangColor(MojangRestAPI.statusToHex(service.status))};">&#8226;</span>
+            <span class="mojangStatusName">${escapeOverlayHTML(service.name)}</span>
         </div>`
         if(service.essential){
             tooltipEssentialHTML += tooltipHTML
@@ -256,13 +259,13 @@ const refreshServerStatus = async (fade = false) => {
     }
     if(fade){
         $('#server_status_wrapper').fadeOut(250, () => {
-            document.getElementById('landingPlayerLabel').innerHTML = pLabel
-            document.getElementById('player_count').innerHTML = pVal
+            document.getElementById('landingPlayerLabel').textContent = pLabel
+            document.getElementById('player_count').textContent = pVal
             $('#server_status_wrapper').fadeIn(500)
         })
     } else {
-        document.getElementById('landingPlayerLabel').innerHTML = pLabel
-        document.getElementById('player_count').innerHTML = pVal
+        document.getElementById('landingPlayerLabel').textContent = pLabel
+        document.getElementById('player_count').textContent = pVal
     }
     
 }
@@ -403,7 +406,7 @@ async function downloadJava(effectiveJavaOptions, launchAfter = true) {
 
     // Extract
     // Show installing progress bar.
-    remote.getCurrentWindow().setProgressBar(2)
+    ipcRenderer.send('tg:window-action', 'progress', 2)
 
     // Wait for extration to complete.
     const eLStr = Lang.queryJS('landing.downloadJava.extractingJava')
@@ -421,7 +424,7 @@ async function downloadJava(effectiveJavaOptions, launchAfter = true) {
     const newJavaExec = await extractJdk(asset.path)
 
     // Extraction complete, remove the loading from the OS progress bar.
-    remote.getCurrentWindow().setProgressBar(-1)
+    ipcRenderer.send('tg:window-action', 'progress', -1)
 
     // Extraction completed successfully.
     ConfigManager.setJavaExecutable(ConfigManager.getSelectedServer(), newJavaExec)
@@ -582,7 +585,7 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
     }
 
     // Remove download bar.
-    remote.getCurrentWindow().setProgressBar(-1)
+    ipcRenderer.send('tg:window-action', 'progress', -1)
 
     fullRepairModule.destroyReceiver()
 
@@ -603,7 +606,7 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
     if(login) {
         const authUser = ConfigManager.getSelectedAccount()
         loggerLaunchSuite.info(`Sending selected account (${authUser.displayName}) to ProcessBuilder.`)
-        let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, remote.app.getVersion())
+        let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, require('../package.json').version)
         setLaunchDetails(Lang.queryJS('landing.dlAsync.launchingGame'))
 
         // const SERVER_JOINED_REGEX = /\[.+\]: \[CHAT\] [a-zA-Z0-9_]{1,16} joined the game/
@@ -983,14 +986,38 @@ document.addEventListener('keydown', (e) => {
  * @param {Object} articleObject The article meta object.
  * @param {number} index The article index.
  */
+function safeNewsUrl(value) {
+    try {
+        const url = new URL(value)
+
+        if(url.protocol === 'https:' && !url.username && !url.password) {
+            return url.href
+        }
+    } catch(err) {
+        // Invalid URL
+    }
+
+    return null
+}
+
+function setSafeNewsLink(element, value) {
+    const url = safeNewsUrl(value)
+
+    if(url) {
+        element.setAttribute('href', url)
+    } else {
+        element.removeAttribute('href')
+    }
+}
+
 function displayArticle(articleObject, index){
-    newsArticleTitle.innerHTML = articleObject.title
-    newsArticleTitle.href = articleObject.link
+    newsArticleTitle.textContent = articleObject.title
+    setSafeNewsLink(newsArticleTitle, articleObject.link)
     newsArticleAuthor.textContent = 'Par ' + articleObject.author
-    newsArticleDate.innerHTML = articleObject.date
-    newsArticleComments.innerHTML = articleObject.comments
-    newsArticleComments.href = articleObject.commentsLink
-    newsArticleContentScrollable.innerHTML = '<div id="newsArticleContentWrapper"><div class="newsArticleSpacerTop"></div>' + articleObject.content + '<div class="newsArticleSpacerBot"></div></div>'
+    newsArticleDate.textContent = articleObject.date
+    newsArticleComments.textContent = articleObject.comments
+    setSafeNewsLink(newsArticleComments, articleObject.commentsLink)
+    newsArticleContentScrollable.innerHTML = '<div id="newsArticleContentWrapper"><div class="newsArticleSpacerTop"></div>' + DOMPurify.sanitize(articleObject.content, { ALLOWED_TAGS: ['h1', 'h2', 'h3', 'h4', 'p', 'b', 'strong', 'i', 'em', 'ul', 'ol', 'li', 'a', 'br', 'hr', 'blockquote'], ALLOWED_ATTR: ['href'], ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, ALLOWED_URI_REGEXP: /^https:\/\//i }) + '<div class="newsArticleSpacerBot"></div></div>'
     Array.from(newsArticleContentScrollable.getElementsByClassName('bbCodeSpoilerButton')).forEach(v => {
         v.onclick = () => {
             const text = v.parentElement.getElementsByClassName('bbCodeSpoilerText')[0]

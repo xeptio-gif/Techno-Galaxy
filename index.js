@@ -2,7 +2,7 @@ const remoteMain = require('@electron/remote/main')
 remoteMain.initialize()
 
 // Requirements
-const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu, shell, dialog } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
 const fs                                = require('fs')
@@ -52,6 +52,23 @@ function initAutoUpdater(event, data) {
 
 // Open channel to listen for update actions.
 ipcMain.on('autoUpdateAction', (event, arg, data) => {
+    const allowedActions = [
+        'initAutoUpdater',
+        'checkForUpdate',
+        'allowPrereleaseChange',
+        'installUpdateNow'
+    ]
+
+    if(!allowedActions.includes(arg)) return
+
+    if(arg === 'initAutoUpdater' ||
+       arg === 'allowPrereleaseChange') {
+        if(typeof data !== 'boolean') return
+    } else {
+        if(data !== undefined) return
+    }
+
+    if(!isTrustedIPC(event)) return
     switch(arg){
         case 'initAutoUpdater':
             console.log('Initializing auto updater.')
@@ -86,13 +103,80 @@ ipcMain.on('autoUpdateAction', (event, arg, data) => {
 })
 // Redirect distribution index event from preloader to renderer.
 ipcMain.on('distributionIndexDone', (event, res) => {
+    if(!isTrustedIPC(event)) return
+    if(typeof res !== 'boolean') return
     event.sender.send('distributionIndexDone', res)
 })
 
+function validateModTrashPath(filePath) {
+    if(typeof filePath !== 'string' || !path.isAbsolute(filePath)) {
+        throw new Error('Invalid file path')
+    }
+
+    const configPath = path.join(app.getPath('userData'), 'config.json')
+    const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+    const dataDir = config.settings.launcher.dataDirectory
+
+    if(typeof dataDir !== 'string' || !path.isAbsolute(dataDir)) {
+        throw new Error('Invalid data directory')
+    }
+
+    if(config.selectedServer !== 'Techno-Galaxy-1.20.1') {
+        throw new Error('Invalid server')
+    }
+
+    const root = fs.realpathSync(dataDir)
+    const modsDir = path.join(
+        root, 'instances', 'Techno-Galaxy-1.20.1', 'mods'
+    )
+
+    const relative = path.relative(
+        path.join(dataDir, 'instances', 'Techno-Galaxy-1.20.1', 'mods'),
+        filePath
+    )
+
+    const parts = relative.split(path.sep)
+
+    if(path.isAbsolute(relative) ||
+       parts.some(p => !p || p === '..' || p === '.') ||
+       parts.length > 2 ||
+       (parts.length === 2 && parts[0] !== '1.20.1') ||
+       !/\.(jar|zip|litemod)(\.disabled)?$/i.test(parts[parts.length - 1])) {
+        throw new Error('File not allowed')
+    }
+
+    let current = root
+    const segments = [
+        'instances', 'Techno-Galaxy-1.20.1', 'mods', ...parts
+    ]
+
+    for(const segment of segments) {
+        current = path.join(current, segment)
+        if(fs.lstatSync(current).isSymbolicLink()) {
+            throw new Error('Symbolic link not allowed')
+        }
+    }
+
+    if(!fs.lstatSync(current).isFile()) {
+        throw new Error('Not a regular file')
+    }
+
+    const realFile = fs.realpathSync(current)
+    const check = path.relative(modsDir, realFile)
+
+    if(!check || path.isAbsolute(check) ||
+       check === '..' || check.startsWith('..' + path.sep)) {
+        throw new Error('Access denied')
+    }
+
+    return realFile
+}
+
 // Handle trash item.
 ipcMain.handle(SHELL_OPCODE.TRASH_ITEM, async (event, ...args) => {
+    if(!isTrustedIPC(event)) return { result: false, error: 'Access denied' }
     try {
-        await shell.trashItem(args[0])
+        await shell.trashItem(validateModTrashPath(args[0]))
         return {
             result: true
         }
@@ -117,6 +201,22 @@ let msftAuthSuccess
 let msftAuthViewSuccess
 let msftAuthViewOnClose
 ipcMain.on(MSFT_OPCODE.OPEN_LOGIN, (ipcEvent, ...arguments_) => {
+    const allowedViews = [
+        '#landingContainer',
+        '#loginOptionsContainer',
+        '#loginContainer',
+        '#settingsContainer',
+        '#welcomeContainer',
+        '#waitingContainer'
+    ]
+
+    if(arguments_.length !== 2 ||
+       !allowedViews.includes(arguments_[0]) ||
+       !allowedViews.includes(arguments_[1])) {
+        return
+    }
+
+    if(!isTrustedIPC(ipcEvent)) return
     if (msftAuthWindow) {
         ipcEvent.reply(MSFT_OPCODE.REPLY_LOGIN, MSFT_REPLY_TYPE.ERROR, MSFT_ERROR.ALREADY_OPEN, msftAuthViewOnClose)
         return
@@ -168,6 +268,13 @@ let msftLogoutWindow
 let msftLogoutSuccess
 let msftLogoutSuccessSent
 ipcMain.on(MSFT_OPCODE.OPEN_LOGOUT, (ipcEvent, uuid, isLastAccount) => {
+    if(typeof uuid !== 'string' ||
+       !/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/i.test(uuid) ||
+       typeof isLastAccount !== 'boolean') {
+        return
+    }
+
+    if(!isTrustedIPC(ipcEvent)) return
     if (msftLogoutWindow) {
         ipcEvent.reply(MSFT_OPCODE.REPLY_LOGOUT, MSFT_REPLY_TYPE.ERROR, MSFT_ERROR.ALREADY_OPEN)
         return
@@ -222,6 +329,60 @@ ipcMain.on(MSFT_OPCODE.OPEN_LOGOUT, (ipcEvent, uuid, isLastAccount) => {
 // be closed automatically when the JavaScript object is garbage collected.
 let win
 
+function isTrustedIPC(event) {
+    return Boolean(
+        win &&
+        !win.isDestroyed() &&
+        event.sender === win.webContents &&
+        event.senderFrame &&
+        event.senderFrame === win.webContents.mainFrame &&
+        event.senderFrame.url === pathToFileURL(
+            path.join(__dirname, 'app', 'app.ejs')
+        ).toString()
+    )
+}
+
+ipcMain.on('tg:window-action', (event, ...args) => {
+    if (!isTrustedIPC(event)) return
+    const [action, value] = args
+    if (action === 'progress') {
+        if (args.length !== 2 || typeof value !== 'number' || !Number.isFinite(value)) return
+        if (!(value === -1 || value === 2 || (value >= 0 && value <= 1))) return
+        win.setProgressBar(value)
+        return
+    }
+    if (args.length !== 1) return
+    switch (action) {
+        case 'close': win.close(); break
+        case 'minimize': win.minimize(); break
+        case 'toggleMaximize':
+            if (win.isMaximized()) win.unmaximize()
+            else win.maximize()
+            break
+    }
+})
+
+ipcMain.handle('tg:select-path', async (event, ...args) => {
+    const canceled = { canceled: true, filePaths: [] }
+    if (!isTrustedIPC(event) || args.length !== 1) return canceled
+    const [type] = args
+    if (type !== 'java' && type !== 'directory') return canceled
+    const options = type === 'java' ? { title: 'Selectionner Java', properties: ['openFile'] } : { title: 'Selectionner le dossier Minecraft', properties: ['openDirectory', 'createDirectory'] }
+    if (type === 'java' && process.platform === 'win32') {
+        options.filters = [{ name: 'Executables', extensions: ['exe'] }, { name: 'Tous les fichiers', extensions: ['*'] }]
+    }
+    try {
+        return await dialog.showOpenDialog(win, options)
+    } catch (err) {
+        return canceled
+    }
+})
+
+ipcMain.on('tg:devtools-toggle', (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 0) return
+    win.webContents.toggleDevTools()
+})
+
 function createWindow() {
 
     win = new BrowserWindow({
@@ -231,12 +392,43 @@ function createWindow() {
         frame: false,
         webPreferences: {
             preload: path.join(__dirname, 'app', 'assets', 'js', 'preloader.js'),
+            additionalArguments: ['--tg-user-data=' + Buffer.from(app.getPath('userData'), 'utf8').toString('base64')],
             nodeIntegration: true,
             contextIsolation: false
         },
         backgroundColor: '#171614'
     })
     remoteMain.enable(win.webContents)
+    win.webContents.on('devtools-opened', () => {
+        if (!win.isDestroyed()) win.webContents.send('tg:devtools-opened')
+    })
+
+    // TECHNO-GALAXY - SECURE STARTUP
+    win.webContents.once('preload-error', () => {
+
+        dialog.showErrorBox(
+            'Techno-Galaxy - Erreur de demarrage',
+            'Impossible de charger le launcher en toute securite.\n\n' +
+            'Verifiez votre configuration et la disponibilite du coffre de cles du systeme.\n\n' +
+            'Le launcher va maintenant se fermer.'
+        )
+
+        app.exit(1)
+    })
+
+    // TECHNO-GALAXY - ELECTRON SECURITY
+    win.webContents.on('will-navigate', (event) => {
+        event.preventDefault()
+    })
+
+    win.webContents.setWindowOpenHandler(() => {
+        return { action: 'deny' }
+    })
+
+    win.webContents.on('will-attach-webview', (event) => {
+        event.preventDefault()
+    })
+
 
     const data = {
         bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),

@@ -130,11 +130,13 @@ async function toggleServerSelection(toggleState){
  * @param {string} acknowledge Acknowledge button text.
  * @param {string} dismiss Dismiss button text.
  */
+const OverlayPurify = require("dompurify")(window); function sanitizeOverlayHTML(value) { return OverlayPurify.sanitize(String(value ?? ""), { ALLOWED_TAGS: ["br", "strong", "b", "em", "i", "p", "ul", "ol", "li", "a"], ALLOWED_ATTR: ["href"], ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, ALLOWED_URI_REGEXP: /^https:\/\//i }) }
+
 function setOverlayContent(title, description, acknowledge, dismiss = Lang.queryJS('overlay.dismiss')){
-    document.getElementById('overlayTitle').innerHTML = title
-    document.getElementById('overlayDesc').innerHTML = description
-    document.getElementById('overlayAcknowledge').innerHTML = acknowledge
-    document.getElementById('overlayDismiss').innerHTML = dismiss
+    document.getElementById('overlayTitle').innerHTML = sanitizeOverlayHTML(title)
+    document.getElementById('overlayDesc').innerHTML = sanitizeOverlayHTML(description)
+    document.getElementById('overlayAcknowledge').textContent = acknowledge
+    document.getElementById('overlayDismiss').textContent = dismiss
 }
 
 /**
@@ -267,20 +269,26 @@ function setAccountListingHandlers(){
     })
 }
 
+function escapeOverlayHTML(value) { return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\x27/g, "&#39;") }
+
+function safeOverlayImage(value) { try { const url = new URL(value); if (url.protocol === "https:" && !url.username && !url.password) { return escapeOverlayHTML(url.href) } } catch (err) {} return "" }
+
+function safeOverlayUUID(value) { const uuid = String(value ?? ""); return /^(?:[a-f0-9]{32}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/i.test(uuid) ? uuid : "" }
+
 async function populateServerListings(){
     const distro = await DistroAPI.getDistribution()
     const giaSel = ConfigManager.getSelectedServer()
     const servers = distro.servers
     let htmlString = ''
     for(const serv of servers){
-        htmlString += `<button class="serverListing" servid="${serv.rawServer.id}" ${serv.rawServer.id === giaSel ? 'selected' : ''}>
-            <img class="serverListingImg" src="${serv.rawServer.icon}"/>
+        htmlString += `<button class="serverListing" servid="${escapeOverlayHTML(serv.rawServer.id)}" ${serv.rawServer.id === giaSel ? 'selected' : ''}>
+            <img class="serverListingImg" src="${safeOverlayImage(serv.rawServer.icon)}"/>
             <div class="serverListingDetails">
-                <span class="serverListingName">${serv.rawServer.name}</span>
-                <span class="serverListingDescription">${serv.rawServer.description}</span>
+                <span class="serverListingName">${escapeOverlayHTML(serv.rawServer.name)}</span>
+                <span class="serverListingDescription">${escapeOverlayHTML(serv.rawServer.description)}</span>
                 <div class="serverListingInfo">
-                    <div class="serverListingVersion">${serv.rawServer.minecraftVersion}</div>
-                    <div class="serverListingRevision">${serv.rawServer.version}</div>
+                    <div class="serverListingVersion">${escapeOverlayHTML(serv.rawServer.minecraftVersion)}</div>
+                    <div class="serverListingRevision">${escapeOverlayHTML(serv.rawServer.version)}</div>
                     ${serv.rawServer.mainServer ? `<div class="serverListingStarWrapper">
                         <svg id="Layer_1" viewBox="0 0 107.45 104.74" width="20px" height="20px">
                             <defs>
@@ -304,9 +312,9 @@ function populateAccountListings(){
     const accounts = Array.from(Object.keys(accountsObj), v=>accountsObj[v])
     let htmlString = ''
     for(let i=0; i<accounts.length; i++){
-        htmlString += `<button class="accountListing" uuid="${accounts[i].uuid}" ${i===0 ? 'selected' : ''}>
-            <img src="https://mc-heads.net/head/${accounts[i].uuid}/40">
-            <div class="accountListingName">${accounts[i].displayName}</div>
+        htmlString += `<button class="accountListing" uuid="${safeOverlayUUID(accounts[i].uuid)}" ${i===0 ? 'selected' : ''}>
+            <img src="https://mc-heads.net/head/${safeOverlayUUID(accounts[i].uuid)}/40">
+            <div class="accountListingName">${escapeOverlayHTML(accounts[i].displayName)}</div>
         </button>`
     }
     document.getElementById('accountSelectListScrollable').innerHTML = htmlString

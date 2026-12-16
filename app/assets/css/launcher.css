@@ -4248,3 +4248,25 @@ input:checked + .toggleSwitchSlider:before {
     min-height: 16px;
 }
 
+
+/* TECHNO-GALAXY - LIEN TITRE ACTUALITES */
+#newsArticleTitle[href] {
+    color: #70baff;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+#newsArticleTitle[href]::after {
+    content: "\2197";
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 15px;
+}
+
+#newsArticleTitle[href]:hover,
+#newsArticleTitle[href]:focus {
+    color: #b8ddff;
+    text-shadow: 0 0 12px #409cff;
+}
+

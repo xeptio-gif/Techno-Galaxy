@@ -46,25 +46,7 @@ function bindFileSelectors(){
         
         ele.onclick = async e => {
             const isJavaExecSel = ele.id === 'settingsJavaExecSel'
-            const directoryDialog = ele.hasAttribute('dialogDirectory') && ele.getAttribute('dialogDirectory') == 'true'
-            const properties = directoryDialog ? ['openDirectory', 'createDirectory'] : ['openFile']
-
-            const options = {
-                properties
-            }
-
-            if(ele.hasAttribute('dialogTitle')) {
-                options.title = ele.getAttribute('dialogTitle')
-            }
-
-            if(isJavaExecSel && process.platform === 'win32') {
-                options.filters = [
-                    { name: Lang.queryJS('settings.fileSelectors.executables'), extensions: ['exe'] },
-                    { name: Lang.queryJS('settings.fileSelectors.allFiles'), extensions: ['*'] }
-                ]
-            }
-
-            const res = await remote.dialog.showOpenDialog(remote.getCurrentWindow(), options)
+            const res = await ipcRenderer.invoke('tg:select-path', isJavaExecSel ? 'java' : 'directory').catch(() => ({ canceled: true, filePaths: [] }))
             if(!res.canceled) {
                 ele.previousElementSibling.value = res.filePaths[0]
                 if(isJavaExecSel) {
@@ -397,10 +379,10 @@ ipcRenderer.on(MSFT_OPCODE.REPLY_LOGIN, (_, ...arguments_) => {
                 console.log('Error getting authCode, is Azure application registered correctly?')
                 console.log(error)
                 console.log(errorDesc)
-                console.log('Full query map: ', queryMap)
+                console.warn('Microsoft authentication error.')
                 setOverlayContent(
-                    error,
-                    errorDesc,
+                    escapeOverlayHTML(error),
+                    escapeOverlayHTML(errorDesc),
                     Lang.queryJS('settings.msftLogin.okButton')
                 )
                 setOverlayHandler(() => {
@@ -638,19 +620,19 @@ function populateAuthAccounts(){
     authKeys.forEach((val) => {
         const acc = authAccounts[val]
 
-        const accHtml = `<div class="settingsAuthAccount" uuid="${acc.uuid}">
+        const accHtml = `<div class="settingsAuthAccount" uuid="${safeOverlayUUID(acc.uuid)}">
             <div class="settingsAuthAccountLeft">
-                <img class="settingsAuthAccountImage" alt="${acc.displayName}" src="https://mc-heads.net/body/${acc.uuid}/60">
+                <img class="settingsAuthAccountImage" alt="${escapeOverlayHTML(acc.displayName)}" src="https://mc-heads.net/body/${safeOverlayUUID(acc.uuid)}/60">
             </div>
             <div class="settingsAuthAccountRight">
                 <div class="settingsAuthAccountDetails">
                     <div class="settingsAuthAccountDetailPane">
                         <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.username')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.displayName}</div>
+                        <div class="settingsAuthAccountDetailValue">${escapeOverlayHTML(acc.displayName)}</div>
                     </div>
                     <div class="settingsAuthAccountDetailPane">
                         <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.uuid')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.uuid}</div>
+                        <div class="settingsAuthAccountDetailValue">${safeOverlayUUID(acc.uuid)}</div>
                     </div>
                 </div>
                 <div class="settingsAuthAccountActions">
@@ -741,13 +723,13 @@ function parseModulesForUI(mdls, submodules, servConf){
 
             if(mdl.getRequired().value){
 
-                reqMods += `<div id="${mdl.getVersionlessMavenIdentifier()}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" enabled>
+                reqMods += `<div id="${escapeOverlayHTML(mdl.getVersionlessMavenIdentifier())}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" enabled>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
                             <div class="settingsModStatus"></div>
                             <div class="settingsModDetails">
-                                <span class="settingsModName">${mdl.rawModule.name}</span>
-                                <span class="settingsModVersion">v${mdl.mavenComponents.version}</span>
+                                <span class="settingsModName">${escapeOverlayHTML(mdl.rawModule.name)}</span>
+                                <span class="settingsModVersion">v${escapeOverlayHTML(mdl.mavenComponents.version)}</span>
                             </div>
                         </div>
                         <label class="toggleSwitch" reqmod>
@@ -765,17 +747,17 @@ function parseModulesForUI(mdls, submodules, servConf){
                 const conf = servConf[mdl.getVersionlessMavenIdentifier()]
                 const val = typeof conf === 'object' ? conf.value : conf
 
-                optMods += `<div id="${mdl.getVersionlessMavenIdentifier()}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" ${val ? 'enabled' : ''}>
+                optMods += `<div id="${escapeOverlayHTML(mdl.getVersionlessMavenIdentifier())}" class="settingsBaseMod settings${submodules ? 'Sub' : ''}Mod" ${val ? 'enabled' : ''}>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
                             <div class="settingsModStatus"></div>
                             <div class="settingsModDetails">
-                                <span class="settingsModName">${mdl.rawModule.name}</span>
-                                <span class="settingsModVersion">v${mdl.mavenComponents.version}</span>
+                                <span class="settingsModName">${escapeOverlayHTML(mdl.rawModule.name)}</span>
+                                <span class="settingsModVersion">v${escapeOverlayHTML(mdl.mavenComponents.version)}</span>
                             </div>
                         </div>
                         <label class="toggleSwitch">
-                            <input type="checkbox" formod="${mdl.getVersionlessMavenIdentifier()}" ${val ? 'checked' : ''}>
+                            <input type="checkbox" formod="${escapeOverlayHTML(mdl.getVersionlessMavenIdentifier())}" ${val ? 'checked' : ''}>
                             <span class="toggleSwitchSlider"></span>
                         </label>
                     </div>
@@ -830,8 +812,8 @@ function saveModConfiguration(){
  */
 function _saveModConfiguration(modConf){
     for(let m of Object.entries(modConf)){
-        const tSwitch = settingsModsContainer.querySelectorAll(`[formod='${m[0]}']`)
-        if(!tSwitch[0].hasAttribute('dropin')){
+        const tSwitch = settingsModsContainer.querySelectorAll(`[formod='${CSS.escape(m[0])}']`)
+        if(tSwitch.length > 0 && !tSwitch[0].hasAttribute('dropin')){
             if(typeof m[1] === 'boolean'){
                 modConf[m[0]] = tSwitch[0].checked
             } else {
@@ -864,19 +846,19 @@ async function resolveDropinModsForUI(){
     let dropinMods = ''
 
     for(dropin of CACHE_DROPIN_MODS){
-        dropinMods += `<div id="${dropin.fullName}" class="settingsBaseMod settingsDropinMod" ${!dropin.disabled ? 'enabled' : ''}>
+        dropinMods += `<div id="${escapeOverlayHTML(dropin.fullName)}" class="settingsBaseMod settingsDropinMod" ${!dropin.disabled ? 'enabled' : ''}>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
                             <div class="settingsModStatus"></div>
                             <div class="settingsModDetails">
-                                <span class="settingsModName">${dropin.name}</span>
+                                <span class="settingsModName">${escapeOverlayHTML(dropin.name)}</span>
                                 <div class="settingsDropinRemoveWrapper">
-                                    <button class="settingsDropinRemoveButton" remmod="${dropin.fullName}">${Lang.queryJS('settings.dropinMods.removeButton')}</button>
+                                    <button class="settingsDropinRemoveButton" remmod="${escapeOverlayHTML(dropin.fullName)}">${Lang.queryJS('settings.dropinMods.removeButton')}</button>
                                 </div>
                             </div>
                         </div>
                         <label class="toggleSwitch">
-                            <input type="checkbox" formod="${dropin.fullName}" dropin ${!dropin.disabled ? 'checked' : ''}>
+                            <input type="checkbox" formod="${escapeOverlayHTML(dropin.fullName)}" dropin ${!dropin.disabled ? 'checked' : ''}>
                             <span class="toggleSwitchSlider"></span>
                         </label>
                     </div>
@@ -899,7 +881,7 @@ function bindDropinModsRemoveButton(){
                 document.getElementById(fullName).remove()
             } else {
                 setOverlayContent(
-                    Lang.queryJS('settings.dropinMods.deleteFailedTitle', { fullName }),
+                    Lang.queryJS('settings.dropinMods.deleteFailedTitle', { fullName: escapeOverlayHTML(fullName) }),
                     Lang.queryJS('settings.dropinMods.deleteFailedMessage'),
                     Lang.queryJS('settings.dropinMods.okButton')
                 )
@@ -955,7 +937,7 @@ function saveDropinModConfiguration(){
                     if(!isOverlayVisible()){
                         setOverlayContent(
                             Lang.queryJS('settings.dropinMods.failedToggleTitle'),
-                            err.message,
+                            escapeOverlayHTML(err.message),
                             Lang.queryJS('settings.dropinMods.okButton')
                         )
                         setOverlayHandler(null)
@@ -1009,14 +991,14 @@ function setShadersOptions(arr, selected){
     cont.innerHTML = ''
     for(let opt of arr) {
         const d = document.createElement('DIV')
-        d.innerHTML = opt.name
+        d.textContent = opt.name
         d.setAttribute('value', opt.fullName)
         if(opt.fullName === selected) {
             d.setAttribute('selected', '')
-            document.getElementById('settingsShadersSelected').innerHTML = opt.name
+            document.getElementById('settingsShadersSelected').textContent = opt.name
         }
         d.addEventListener('click', function(e) {
-            this.parentNode.previousElementSibling.innerHTML = this.innerHTML
+            this.parentNode.previousElementSibling.textContent = this.textContent
             for(let sib of this.parentNode.children){
                 sib.removeAttribute('selected')
             }
@@ -1076,13 +1058,13 @@ async function loadSelectedServerOnModsTab(){
 
     for(const el of document.getElementsByClassName('settingsSelServContent')) {
         el.innerHTML = `
-            <img class="serverListingImg" src="${serv.rawServer.icon}"/>
+            <img class="serverListingImg" src="${safeOverlayImage(serv.rawServer.icon)}"/>
             <div class="serverListingDetails">
-                <span class="serverListingName">${serv.rawServer.name}</span>
-                <span class="serverListingDescription">${serv.rawServer.description}</span>
+                <span class="serverListingName">${escapeOverlayHTML(serv.rawServer.name)}</span>
+                <span class="serverListingDescription">${escapeOverlayHTML(serv.rawServer.description)}</span>
                 <div class="serverListingInfo">
-                    <div class="serverListingVersion">${serv.rawServer.minecraftVersion}</div>
-                    <div class="serverListingRevision">${serv.rawServer.version}</div>
+                    <div class="serverListingVersion">${escapeOverlayHTML(serv.rawServer.minecraftVersion)}</div>
+                    <div class="serverListingRevision">${escapeOverlayHTML(serv.rawServer.version)}</div>
                     ${serv.rawServer.mainServer ? `<div class="serverListingStarWrapper">
                         <svg id="Layer_1" viewBox="0 0 107.45 104.74" width="20px" height="20px">
                             <defs>
@@ -1342,19 +1324,19 @@ async function populateJavaExecDetails(execPath){
     const details = await validateSelectedJvm(ensureJavaDirIsRoot(execPath), server.effectiveJavaOptions.supported)
 
     if(details != null) {
-        settingsJavaExecDetails.innerHTML = Lang.queryJS('settings.java.selectedJava', { version: details.semverStr, vendor: details.vendor })
+        settingsJavaExecDetails.textContent = Lang.queryJS('settings.java.selectedJava', { version: details.semverStr, vendor: details.vendor })
     } else {
-        settingsJavaExecDetails.innerHTML = Lang.queryJS('settings.java.invalidSelection')
+        settingsJavaExecDetails.textContent = Lang.queryJS('settings.java.invalidSelection')
     }
 }
 
 function populateJavaReqDesc(server) {
-    settingsJavaReqDesc.innerHTML = Lang.queryJS('settings.java.requiresJava', { major: server.effectiveJavaOptions.suggestedMajor })
+    settingsJavaReqDesc.textContent = Lang.queryJS('settings.java.requiresJava', { major: server.effectiveJavaOptions.suggestedMajor })
 }
 
 function populateJvmOptsLink(server) {
     const major = server.effectiveJavaOptions.suggestedMajor
-    settingsJvmOptsLink.innerHTML = Lang.queryJS('settings.java.availableOptions', { major: major })
+    settingsJvmOptsLink.textContent = Lang.queryJS('settings.java.availableOptions', { major: major })
     if(major >= 12) {
         settingsJvmOptsLink.href = `https://docs.oracle.com/en/java/javase/${major}/docs/specs/man/java.html#extra-options-for-java`
     }
@@ -1404,8 +1386,7 @@ const settingsAboutChangelogButton = settingsTabAbout.getElementsByClassName('se
 
 // Bind the devtools toggle button.
 document.getElementById('settingsAboutDevToolsButton').onclick = (e) => {
-    let window = remote.getCurrentWindow()
-    window.toggleDevTools()
+    ipcRenderer.send('tg:devtools-toggle')
 }
 
 /**
@@ -1429,7 +1410,7 @@ function isPrerelease(version){
  * @param {Element} checkElement The check mark element.
  */
 function populateVersionInformation(version, valueElement, titleElement, checkElement){
-    valueElement.innerHTML = version
+    valueElement.textContent = version
     if(isPrerelease(version)){
         titleElement.innerHTML = Lang.queryJS('settings.about.preReleaseTitle')
         titleElement.style.color = '#ff886d'
@@ -1445,18 +1426,22 @@ function populateVersionInformation(version, valueElement, titleElement, checkEl
  * Retrieve the version information and display it on the UI.
  */
 function populateAboutVersionInformation(){
-    populateVersionInformation(remote.app.getVersion(), document.getElementById('settingsAboutCurrentVersionValue'), document.getElementById('settingsAboutCurrentVersionTitle'), document.getElementById('settingsAboutCurrentVersionCheck'))
+    populateVersionInformation(require('../package.json').version, document.getElementById('settingsAboutCurrentVersionValue'), document.getElementById('settingsAboutCurrentVersionTitle'), document.getElementById('settingsAboutCurrentVersionCheck'))
 }
 
 /**
  * Fetches the GitHub atom release feed and parses it for the release notes
  * of the current version. This value is displayed on the UI.
  */
+function sanitizeReleaseNotes(value) { return OverlayPurify.sanitize(String(value ?? ""), { ALLOWED_TAGS: ["h1", "h2", "h3", "h4", "h5", "h6", "p", "br", "strong", "b", "em", "i", "ul", "ol", "li", "a", "code", "pre", "blockquote", "hr", "del"], ALLOWED_ATTR: ["href"], ALLOW_DATA_ATTR: false, ALLOW_ARIA_ATTR: false, ALLOWED_URI_REGEXP: /^https:\/\//i }) }
+
+function safeReleaseURL(value) { try { const url = new URL(value); if (url.protocol === "https:" && url.hostname === "github.com" && !url.port && !url.username && !url.password && url.pathname.startsWith("/xeptio-gif/Techno-Galaxy/releases/")) return url.href } catch (err) {} return null }
+
 function populateReleaseNotes(){
     $.ajax({
-        url: 'https://github.com/dscalzi/HeliosLauncher/releases.atom',
+        url: 'https://github.com/xeptio-gif/Techno-Galaxy/releases.atom',
         success: (data) => {
-            const version = 'v' + remote.app.getVersion()
+            const version = 'v' + require('../package.json').version
             const entries = $(data).find('entry')
             
             for(let i=0; i<entries.length; i++){
@@ -1465,9 +1450,9 @@ function populateReleaseNotes(){
                 id = id.substring(id.lastIndexOf('/')+1)
 
                 if(id === version){
-                    settingsAboutChangelogTitle.innerHTML = entry.find('title').text()
-                    settingsAboutChangelogText.innerHTML = entry.find('content').text()
-                    settingsAboutChangelogButton.href = entry.find('link').attr('href')
+                    settingsAboutChangelogTitle.textContent = entry.find('title').text()
+                    settingsAboutChangelogText.innerHTML = sanitizeReleaseNotes(entry.find('content').text())
+                    const releaseURL = safeReleaseURL(entry.find('link').attr('href')); if(releaseURL) { settingsAboutChangelogButton.href = releaseURL } else { settingsAboutChangelogButton.removeAttribute('href') }
                 }
             }
 
@@ -1508,7 +1493,7 @@ const settingsUpdateActionButton   = document.getElementById('settingsUpdateActi
  * @param {function} handler Optional. New button event handler.
  */
 function settingsUpdateButtonStatus(text, disabled = false, handler = null){
-    settingsUpdateActionButton.innerHTML = text
+    settingsUpdateActionButton.textContent = text
     settingsUpdateActionButton.disabled = disabled
     if(handler != null){
         settingsUpdateActionButton.onclick = handler
@@ -1524,13 +1509,13 @@ function populateSettingsUpdateInformation(data){
     if(data != null){
         settingsUpdateTitle.innerHTML = isPrerelease(data.version) ? Lang.queryJS('settings.updates.newPreReleaseTitle') : Lang.queryJS('settings.updates.newReleaseTitle')
         settingsUpdateChangelogCont.style.display = null
-        settingsUpdateChangelogTitle.innerHTML = data.releaseName
-        settingsUpdateChangelogText.innerHTML = data.releaseNotes
+        settingsUpdateChangelogTitle.textContent = data.releaseName
+        settingsUpdateChangelogText.innerHTML = sanitizeReleaseNotes(data.releaseNotes)
         populateVersionInformation(data.version, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
         
         if(process.platform === 'darwin'){
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => {
-                shell.openExternal(data.darwindownload)
+                const downloadURL = safeReleaseURL(data.darwindownload); if(downloadURL) { shell.openExternal(downloadURL).catch(() => console.warn("Unable to open release URL.")) }
             })
         } else {
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadingButton'), true)
@@ -1538,7 +1523,7 @@ function populateSettingsUpdateInformation(data){
     } else {
         settingsUpdateTitle.innerHTML = Lang.queryJS('settings.updates.latestVersionTitle')
         settingsUpdateChangelogCont.style.display = 'none'
-        populateVersionInformation(remote.app.getVersion(), settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
+        populateVersionInformation(require('../package.json').version, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
         settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), false, () => {
             if(!isDev){
                 ipcRenderer.send('autoUpdateAction', 'checkForUpdate')

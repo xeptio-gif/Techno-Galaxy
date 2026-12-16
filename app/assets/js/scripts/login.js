@@ -29,7 +29,7 @@ let lu = false, lp = false
  * @param {string} value The error text.
  */
 function showError(element, value){
-    element.innerHTML = value
+    element.textContent = value
     element.style.opacity = 1
 }
 
