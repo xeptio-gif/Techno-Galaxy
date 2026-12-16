@@ -1,6 +1,6 @@
 {
     "version":  "1.0.0",
-    "rss":  "https://www.minecraft.net/en-us/feeds/community-content/rss",
+    "rss":  "https://raw.githubusercontent.com/xeptio-gif/Techno-Galaxy/main/news.xml",
     "servers":  [
                     {
                         "id":  "Techno-Galaxy-1.20.1",
