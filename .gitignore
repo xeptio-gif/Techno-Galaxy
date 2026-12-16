@@ -1,0 +1,33 @@
+
+# Dependances
+/node_modules/
+
+# Compilation
+/dist/
+/target/
+
+# Editeurs
+/.vs/
+/.vscode/
+
+# Dossiers de test
+/forge-test/
+/forge-test-auto/
+
+# Sauvegardes et journaux
+*.bak
+*.log
+/logs/
+
+# Fichiers confidentiels
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Fichiers systeme
+Thumbs.db
+.DS_Store
