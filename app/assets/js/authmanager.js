@@ -1,4 +1,4 @@
-﻿/**
+/**
  * AuthManager
  * 
  * This module aims to abstract login procedures. Results from Mojang's REST api
@@ -142,7 +142,7 @@ function mojangErrorDisplayable(errorCode) {
 exports.addMojangAccount = async function(username, password) {
     try {
         const response = await MojangRestAPI.authenticate(username, password, ConfigManager.getClientToken())
-        
+
         if(response.responseStatus === RestResponseStatus.SUCCESS) {
 
             const session = response.data
@@ -160,7 +160,7 @@ exports.addMojangAccount = async function(username, password) {
         } else {
             return Promise.reject(mojangErrorDisplayable(response.mojangErrorCode))
         }
-        
+
     } catch (err){
         log.error(err)
         return Promise.reject(mojangErrorDisplayable(MojangErrorCode.UNKNOWN))
@@ -195,7 +195,7 @@ async function fullMicrosoftAuthFlow(entryCode, authMode) {
         } else {
             accessTokenRaw = entryCode
         }
-        
+
         const xblResponse = await MicrosoftAuth.getXBLToken(accessTokenRaw)
         if(xblResponse.responseStatus === RestResponseStatus.ERROR) {
             return Promise.reject(microsoftErrorDisplayable(xblResponse.microsoftErrorCode))
@@ -341,7 +341,7 @@ async function validateSelectedMojangAccount(){
             return true
         }
     }
-    
+
 }
 
 /**
