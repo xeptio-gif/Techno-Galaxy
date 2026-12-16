@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+    xmlns:content="http://purl.org/rss/1.0/modules/content/"
+    xmlns:dc="http://purl.org/dc/elements/1.1/"
+    xmlns:slash="http://purl.org/rss/1.0/modules/slash/">
+
+    <channel>
+        <title>Actualités Techno-Galaxy</title>
+        <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
+        <description>Les actualités officielles de Techno-Galaxy</description>
+        <language>fr-fr</language>
+
+        <item>
+            <title>Bienvenue sur Techno-Galaxy !</title>
+            <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
+            <guid isPermaLink="false">techno-galaxy-news-001</guid>
+            <pubDate>Wed, 16 Dec 2026 12:00:00 GMT</pubDate>
+            <dc:creator>Équipe Techno-Galaxy</dc:creator>
+            <slash:comments>0</slash:comments>
+            <description>Bienvenue dans notre univers.</description>
+            <content:encoded><![CDATA[
+                <h2>Bienvenue sur Techno-Galaxy !</h2>
+
+                <p>Découvrez notre serveur Minecraft moddé
+                combinant industrie et exploration spatiale.</p>
+
+                <h3>Au programme :</h3>
+
+                <ul>
+                    <li>Automatisation industrielle avec Create.</li>
+                    <li>Exploration spatiale avec Ad Astra.</li>
+                    <li>Installation automatique des mods.</li>
+                    <li>Mises à jour automatiques du launcher.</li>
+                </ul>
+
+                <p>Rejoignez notre communauté !</p>
+
+                <p>
+                    <a href="https://discord.gg/vAMYwrpFVf">
+                        Rejoindre notre Discord
+                    </a>
+                </p>
+
+                <p>Bon jeu à tous !</p>
+                <p>L'équipe Techno-Galaxy.</p>
+            ]]></content:encoded>
+        </item>
+
+    </channel>
+</rss>
