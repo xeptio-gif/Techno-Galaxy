@@ -72,5 +72,5 @@ jobs:
           gh release create "v$VERSION" release/* \
             --title "Techno-Galaxy $VERSION" \
             --generate-notes \
-            --latest \
+            --draft \
             --target "$GITHUB_SHA"
