@@ -25,7 +25,18 @@
                     </button>
                 </div>
             </div>
-            <div id="loginOptionCancelContainer" style="display: none;">
+            <div class="loginOptionButtonContainer">
+    <button id="loginOptionLocal" class="loginOptionButton">
+        <svg xmlns="http://www.w3.org/2000/svg"
+             width="22" height="22" viewBox="0 0 24 24"
+             fill="currentColor">
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+        </svg>
+        <span>Profil local</span>
+    </button>
+</div>
+<div id="loginOptionCancelContainer" style="display: none;">
                 <button id="loginOptionCancelButton"><%- lang('loginOptions.cancelButton') %></button>
             </div>
         </div>

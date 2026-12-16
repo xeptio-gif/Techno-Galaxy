@@ -1,0 +1,31 @@
+<div id="localProfileContainer" style="display: none;">
+    <div id="localProfileContent">
+        <form id="localProfileForm">
+
+            <img id="localProfileLogo"
+                 src="assets/images/SealCircle.png"/>
+
+            <h2><%- lang('localProfile.title') %></h2>
+
+            <input id="localProfileUsername"
+                   type="text"
+                   minlength="3"
+                   maxlength="16"
+                   autocomplete="off"
+                   placeholder="<%- lang('localProfile.usernamePlaceholder') %>"/>
+
+            <span id="localProfileError"></span>
+
+            <button id="localProfileConfirm" type="button" disabled>
+                <%- lang('localProfile.confirmButton') %>
+            </button>
+
+            <button id="localProfileCancel" type="button">
+                <%- lang('localProfile.cancelButton') %>
+            </button>
+
+            <p><%- lang('localProfile.disclaimer') %></p>
+
+        </form>
+    </div>
+</div>

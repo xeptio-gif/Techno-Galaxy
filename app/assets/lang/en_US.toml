@@ -34,6 +34,14 @@ loginNeedAccountText = "Créer un compte"
 loginPasswordDisclaimer1 = "Votre mot de passe est envoyé directement à Mojang et n'est jamais enregistré."
 loginPasswordDisclaimer2 = "{appName} n'est pas affilié à Mojang AB."
 
+[ejs.localProfile]
+title = "PROFIL LOCAL"
+usernamePlaceholder = "PSEUDONYME"
+usernameError = "Entre 3 et 16 caracteres"
+confirmButton = "CONTINUER"
+cancelButton = "Retour"
+disclaimer = "Ce profil ne remplace pas une licence Minecraft."
+
 [ejs.loginOptions]
 loginOptionsTitle = "Options de connexion"
 loginWithMicrosoft = "Se connecter avec Microsoft"
@@ -131,8 +139,8 @@ continueButton = "CONTINUER"
 
 
 [js.discord]
-waiting = "Waiting for Client.."
-state = "Server: {shortId}"
+waiting = "Lancement de Minecraft..."
+state = "Serveur : {shortId}"
 
 [js.index]
 microsoftLoginTitle = "Microsoft Login"
@@ -204,12 +212,12 @@ doneEnjoyServer = "Terminé. Bon jeu sur Techno-Galaxy !"
 checkConsoleForDetails = "Consultez la console (CTRL + Shift + i) pour plus de détails."
 
 [js.landing.news]
-checking = "Checking for News"
+checking = "Recherche des actualités..."
 
 [js.landing.discord]
 loading = "Chargement de Minecraft..."
-joining = "Connexion à Techno-Galaxy !"
-joined = "Exploration de Techno-Galaxy !"
+joining = "Connexion au serveur..."
+joined = "Joue sur Techno-Galaxy"
 
 [js.overlay]
 dismiss = "Dismiss"
@@ -262,17 +270,17 @@ requiresJava = "Requires Java {major} x64."
 availableOptions = "Available Options for Java {major} (HotSpot VM)"
 
 [js.settings.about]
-preReleaseTitle = "Pre-release"
-stableReleaseTitle = "Stable Release"
-releaseNotesFailed = "Failed to load release notes."
+preReleaseTitle = "Préversion"
+stableReleaseTitle = "Version stable"
+releaseNotesFailed = "Impossible de charger les notes de version."
 
 [js.settings.updates]
-newReleaseTitle = "New Release Available"
-newPreReleaseTitle = "New Pre-release Available"
+newReleaseTitle = "Nouvelle mise à jour disponible"
+newPreReleaseTitle = "Nouvelle préversion disponible"
 downloadingButton = "Downloading.."
-downloadButton = 'Download from GitHub<span style="font-size: 10px;color: gray;text-shadow: none !important;">Close the launcher and run the dmg to update.</span>'
-latestVersionTitle = "You Are Running the Latest Version"
-checkForUpdatesButton = "Check for Updates"
+downloadButton = 'Télécharger depuis GitHub<span style="font-size: 10px;color: gray;text-shadow: none !important;">Fermez le launcher et lancez le fichier DMG pour effectuer la mise à jour.</span>'
+latestVersionTitle = "Vous disposez de la dernière version"
+checkForUpdatesButton = "Rechercher des mises à jour"
 checkingForUpdatesButton = "Checking for Updates.."
 
 [js.settings.msftLogin]
@@ -293,9 +301,9 @@ loginButton = "Login"
 selectAnotherAccountButton = "Select Another Account"
 
 [js.uicore.autoUpdate]
-checkingForUpdateButton = "Checking for Updates..."
-installNowButton = "Install Now"
-checkForUpdatesButton = "Check for Updates"
+checkingForUpdateButton = "Recherche de mises à jour..."
+installNowButton = "Installer maintenant"
+checkForUpdatesButton = "Rechercher des mises à jour"
 
 [js.auth.microsoft.error]
 noProfileTitle = "Error During Login:<br>Profile Not Set Up"

@@ -445,6 +445,22 @@ async function initializeLauncher() {
 
         await showMainUI(data)
 
+        try {
+            require('./assets/js/discordwrapper').initRPC(
+                {
+                    clientId: '1582735699562463274'
+                },
+                {
+                    shortId: 'Techno-Galaxy',
+                    largeImageKey: 'techno_galaxy',
+                    largeImageText: 'Techno-Galaxy'
+                },
+                'Dans le launcher'
+            )
+        } catch (err) {
+            console.error('[Discord]', err)
+        }
+
     } catch (err) {
         console.error('[Startup] Erreur initialisation', err)
         showFatalStartupError()

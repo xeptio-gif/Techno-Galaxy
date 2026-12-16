@@ -678,6 +678,7 @@ function populateAuthAccounts(){
  * Prepare the accounts tab for display.
  */
 function prepareAccountsTab() {
+    prepareLocalProfileSettings()
     populateAuthAccounts()
     bindAuthAccountSelect()
     bindAuthAccountLogOut()
@@ -1581,3 +1582,59 @@ async function prepareSettings(first = false) {
 
 // Prepare the settings UI on startup.
 //prepareSettings(true)
+
+
+// TECHNO-GALAXY - GESTION DU PROFIL LOCAL
+
+function prepareLocalProfileSettings() {
+    const name = document.getElementById('settingsLocalProfileName')
+    const input = document.getElementById('settingsLocalProfileInput')
+    const save = document.getElementById('settingsLocalProfileSave')
+    const remove = document.getElementById('settingsLocalProfileDelete')
+    const status = document.getElementById('settingsLocalProfileStatus')
+
+    function refresh() {
+        const profile = ConfigManager.getLocalProfile()
+
+        name.textContent = profile?.username || 'Aucun profil local'
+        input.value = profile?.username || ''
+        remove.disabled = !profile
+        save.disabled = true
+        status.textContent = ''
+    }
+
+    input.oninput = () => {
+        const valid = /^[a-zA-Z0-9_]{3,16}$/.test(input.value)
+        save.disabled = !valid
+        status.style.color = '#ff7777'
+        status.textContent = valid || !input.value
+            ? ''
+            : 'Pseudonyme invalide (3 a 16 caracteres)'
+    }
+
+    save.onclick = () => {
+        try {
+            ConfigManager.setLocalProfile(input.value)
+            refresh()
+            status.style.color = '#77dd77'
+            status.textContent = 'Profil enregistre avec succes !'
+        } catch (err) {
+            status.style.color = '#ff7777'
+            status.textContent = err.message
+        }
+    }
+
+    remove.onclick = () => {
+        try {
+            ConfigManager.removeLocalProfile()
+            refresh()
+            status.style.color = '#77dd77'
+            status.textContent = 'Profil supprime avec succes !'
+        } catch (err) {
+            status.style.color = '#ff7777'
+            status.textContent = err.message
+        }
+    }
+
+    refresh()
+}

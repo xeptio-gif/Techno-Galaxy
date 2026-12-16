@@ -98,6 +98,7 @@ const DEFAULT_CONFIG = {
     selectedServer: null, // Resolved
     selectedAccount: null,
     authenticationDatabase: {},
+    localProfile: null,
     modConfigurations: [],
     javaConfig: {}
 }
@@ -790,4 +791,28 @@ exports.getAllowPrerelease = function(def = false){
  */
 exports.setAllowPrerelease = function(allowPrerelease){
     config.settings.launcher.allowPrerelease = allowPrerelease
+}
+
+// TECHNO-GALAXY - PROFIL LOCAL
+
+exports.getLocalProfile = function(){
+    return config.localProfile || null
+}
+
+exports.setLocalProfile = function(username){
+    if(typeof username !== 'string' ||
+       !/^[a-zA-Z0-9_]{3,16}$/.test(username)){
+        throw new Error('Pseudonyme invalide')
+    }
+
+    config.localProfile = {
+        username: username
+    }
+
+    exports.save()
+}
+
+exports.removeLocalProfile = function(){
+    config.localProfile = null
+    exports.save()
 }

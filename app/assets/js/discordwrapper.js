@@ -1,52 +1,151 @@
-// Work in progress
 const { LoggerUtil } = require('helios-core')
-
 const logger = LoggerUtil.getLogger('DiscordWrapper')
-
 const { Client } = require('discord-rpc-patch')
-
 const Lang = require('./langloader')
 
-let client
-let activity
+let client = null
+let activity = null
+let clientId = null
+let reconnectTimer = null
+let connected = false
+let connecting = false
+let enabled = false
 
-exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')){
-    client = new Client({ transport: 'ipc' })
+function scheduleReconnect() {
+    if (!enabled || reconnectTimer) return
+
+    reconnectTimer = setTimeout(() => {
+        reconnectTimer = null
+        connectRPC()
+    }, 15000)
+}
+
+function destroyClient(rpc) {
+    if (!rpc) return
+
+    Promise.resolve()
+        .then(() => rpc.destroy())
+        .catch(() => {})
+}
+
+function connectionLost(rpc) {
+    if (client !== rpc) return
+
+    client = null
+    connected = false
+    connecting = false
+
+    destroyClient(rpc)
+    scheduleReconnect()
+}
+
+async function sendActivity() {
+    const rpc = client
+
+    if (!rpc || !connected || !activity) return
+
+    try {
+        await rpc.setActivity(activity)
+    } catch (err) {
+        logger.info('Discord RPC: ' + err.message)
+        connectionLost(rpc)
+    }
+}
+
+async function connectRPC() {
+    if (!enabled || connected || connecting) return
+
+    connecting = true
+
+    const rpc = new Client({ transport: 'ipc' })
+    client = rpc
+
+    rpc.on('ready', () => {
+        if (client !== rpc || !enabled) return
+
+        connected = true
+        connecting = false
+
+        logger.info('Discord RPC Connected')
+        sendActivity()
+    })
+
+    rpc.on('disconnected', () => {
+        connectionLost(rpc)
+    })
+
+    rpc.on('error', () => {
+        connectionLost(rpc)
+    })
+
+    try {
+        await rpc.login({ clientId })
+    } catch (err) {
+        connectionLost(rpc)
+    }
+}
+
+exports.initRPC = function(genSettings, servSettings, initialDetails = Lang.queryJS('discord.waiting')) {
+    if (enabled) return
+
+    clientId = genSettings.clientId
+    enabled = true
 
     activity = {
         details: initialDetails,
-        state: Lang.queryJS('discord.state', {shortId: servSettings.shortId}),
+        state: Lang.queryJS('discord.state', {
+            shortId: servSettings.shortId
+        }),
         largeImageKey: servSettings.largeImageKey,
         largeImageText: servSettings.largeImageText,
         smallImageKey: genSettings.smallImageKey,
         smallImageText: genSettings.smallImageText,
-        startTimestamp: new Date().getTime(),
-        instance: false
+        startTimestamp: Date.now(),
+        instance: false,
+        buttons: [
+            {
+                label: 'Télécharger le launcher',
+                url: 'https://github.com/xeptio-gif/Techno-Galaxy/releases/latest'
+            },
+            {
+                label: 'Rejoindre notre Discord',
+                url: 'https://discord.gg/vAMYwrpFVf'
+            }
+        ]
     }
 
-    client.on('ready', () => {
-        logger.info('Discord RPC Connected')
-        client.setActivity(activity)
-    })
-    
-    client.login({clientId: genSettings.clientId}).catch(error => {
-        if(error.message.includes('ENOENT')) {
-            logger.info('Unable to initialize Discord Rich Presence, no client detected.')
-        } else {
-            logger.info('Unable to initialize Discord Rich Presence: ' + error.message, error)
-        }
-    })
+    connectRPC()
 }
 
-exports.updateDetails = function(details){
+exports.updateDetails = function(details) {
+    if (!activity) return
+
     activity.details = details
-    client.setActivity(activity)
+    sendActivity()
 }
 
-exports.shutdownRPC = function(){
-    if(!client) return
-    client.clearActivity()
-    client.destroy()
+exports.shutdownRPC = function() {
+    enabled = false
+
+    if (reconnectTimer) {
+        clearTimeout(reconnectTimer)
+        reconnectTimer = null
+    }
+
+    const rpc = client
+    const wasConnected = connected
+
     client = null
     activity = null
+    connected = false
+    connecting = false
+
+    if (rpc) {
+        Promise.resolve()
+            .then(() => {
+                if (wasConnected) return rpc.clearActivity()
+            })
+            .catch(() => {})
+            .finally(() => destroyClient(rpc))
+    }
 }

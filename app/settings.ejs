@@ -68,6 +68,36 @@
                     <!-- Mojang auth accounts populated here. -->
                 </div>
             </div>
+            <div class="settingsAuthAccountTypeContainer">
+                <div class="settingsAuthAccountTypeHeader">
+                    <div class="settingsAuthAccountTypeHeaderLeft">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="7" r="4"/>
+                            <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+                        </svg>
+                        <span>Profil local</span>
+                    </div>
+                </div>
+
+                <div id="settingsLocalProfileCard">
+                    <span id="settingsLocalProfileName">Aucun profil local</span>
+                    <p>Profil enregistre sur cet ordinateur.</p>
+
+                    <input id="settingsLocalProfileInput"
+                           type="text"
+                           minlength="3"
+                           maxlength="16"
+                           placeholder="Pseudonyme"
+                           autocomplete="off"/>
+
+                    <div id="settingsLocalProfileActions">
+                        <button id="settingsLocalProfileSave">Enregistrer</button>
+                        <button id="settingsLocalProfileDelete">Supprimer</button>
+                    </div>
+
+                    <span id="settingsLocalProfileStatus"></span>
+                </div>
+            </div>
         </div>
         <div id="settingsTabMinecraft" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">

@@ -469,11 +469,34 @@ async function dlAsync(login = true) {
     const serv = distro.getServerById(ConfigManager.getSelectedServer())
 
     if(login) {
-        if(ConfigManager.getSelectedAccount() == null){
-            loggerLanding.error('You must be logged into an account.')
+    const account = ConfigManager.getSelectedAccount()
+
+    if(!account) {
+        showLaunchFailure(
+            'Connexion requise',
+            'Veuillez vous connecter à votre compte Minecraft.'
+        )
+        return
+    }
+
+    try {
+        const valid = await AuthManager.validateSelected()
+
+        if(!valid) {
+            showLaunchFailure(
+                'Authentification impossible',
+                'Veuillez vérifier votre connexion ou reconnecter votre compte Minecraft.'
+            )
             return
         }
+    } catch(err) {
+        showLaunchFailure(
+            'Erreur d’authentification',
+            'Impossible de vérifier votre session Minecraft.'
+        )
+        return
     }
+}
 
     setLaunchDetails(Lang.queryJS('landing.dlAsync.pleaseWait'))
     toggleLaunchArea(true)
@@ -615,7 +638,9 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
         // Listener for Discord RPC.
         const gameStateChange = function(data){
             data = data.trim()
-            if(SERVER_JOINED_REGEX.test(data)){
+            if(data.includes('ClientPlayerNetworkEvent$LoggingOut')){
+                DiscordWrapper.updateDetails('Dans le menu Minecraft')
+            } else if(SERVER_JOINED_REGEX.test(data) || data.includes("Connected to a modded server.")){
                 DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joined'))
             } else if(GAME_JOINED_REGEX.test(data)){
                 DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joining'))
@@ -640,17 +665,15 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
 
             setLaunchDetails(Lang.queryJS('landing.dlAsync.doneEnjoyServer'))
 
-            // Init Discord Hook
-            if(distro.rawDistribution.discord != null && serv.rawServer.discord != null){
-                DiscordWrapper.initRPC(distro.rawDistribution.discord, serv.rawServer.discord)
-                hasRPC = true
-                proc.on('close', (code, signal) => {
-                    loggerLaunchSuite.info('Shutting down Discord Rich Presence..')
-                    DiscordWrapper.shutdownRPC()
-                    hasRPC = false
-                    proc = null
-                })
-            }
+            // Techno-Galaxy Discord Rich Presence
+            hasRPC = true
+            DiscordWrapper.updateDetails('Lancement de Minecraft...')
+
+            proc.on('close', (code, signal) => {
+                DiscordWrapper.updateDetails('Dans le launcher')
+                hasRPC = false
+                proc = null
+            })
 
         } catch(err) {
 
@@ -703,7 +726,7 @@ function slide_(up){
         lCLRight.style.top = '-200vh'
         newsBtn.style.top = '130vh'
         newsContainer.style.top = '0px'
-        //date.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric'})
+        //date.toLocaleDateString('fr-FR', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric'})
         //landingContainer.style.background = 'rgba(29, 29, 29, 0.55)'
         landingContainer.style.background = 'rgba(0, 0, 0, 0.50)'
         setTimeout(() => {
@@ -963,7 +986,7 @@ document.addEventListener('keydown', (e) => {
 function displayArticle(articleObject, index){
     newsArticleTitle.innerHTML = articleObject.title
     newsArticleTitle.href = articleObject.link
-    newsArticleAuthor.innerHTML = 'by ' + articleObject.author
+    newsArticleAuthor.textContent = 'Par ' + articleObject.author
     newsArticleDate.innerHTML = articleObject.date
     newsArticleComments.innerHTML = articleObject.comments
     newsArticleComments.href = articleObject.commentsLink
@@ -996,6 +1019,7 @@ async function loadNews(){
         const newsHost = new URL(newsFeed).origin + '/'
         $.ajax({
             url: newsFeed,
+            dataType: 'xml',
             success: (data) => {
                 const items = $(data).find('item')
                 const articles = []
@@ -1005,11 +1029,11 @@ async function loadNews(){
                     const el = $(items[i])
 
                     // Resolve date.
-                    const date = new Date(el.find('pubDate').text()).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric'})
+                    const date = new Date(el.find('pubDate').text()).toLocaleDateString('fr-FR', {month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: 'numeric'})
 
                     // Resolve comments.
                     let comments = el.find('slash\\:comments').text() || '0'
-                    comments = comments + ' Comment' + (comments === '1' ? '' : 's')
+                    comments = comments + ' commentaire' + (Number(comments) > 1 ? 's' : '')
 
                     // Fix relative links in content.
                     let content = el.find('content\\:encoded').text()
@@ -1040,7 +1064,7 @@ async function loadNews(){
                     articles
                 })
             },
-            timeout: 2500
+            timeout: 10000
         }).catch(err => {
             resolve({
                 articles: null
