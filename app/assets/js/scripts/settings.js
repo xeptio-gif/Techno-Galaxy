@@ -1577,11 +1577,21 @@ function prepareLocalProfileSettings() {
     const save = document.getElementById('settingsLocalProfileSave')
     const remove = document.getElementById('settingsLocalProfileDelete')
     const status = document.getElementById('settingsLocalProfileStatus')
+    const activateLocal = document.getElementById('settingsLocalProfileActivate')
+    const activateOfficial = document.getElementById('settingsOfficialProfileActivate')
+    const activeType = document.getElementById('settingsActiveProfileType')
+    function syncProfileUI() { const local = ConfigManager.getActiveProfileType() === "local"; const account = ConfigManager.getSelectedAccount(); document.getElementById("avatarContainer").style.backgroundImage = "none"; updateSelectedAccount(local ? {displayName: ConfigManager.getLocalProfile().username} : account); setLaunchEnabled(!local && !!account && !!ConfigManager.getSelectedServer()); if (!local && !account) { loginOptionsCancelEnabled(false); loginOptionsViewOnLoginSuccess = VIEWS.landing; loginOptionsViewOnLoginCancel = VIEWS.loginOptions; switchView(getCurrentView(), VIEWS.loginOptions); } } function selectProfile(type) { try { ConfigManager.setActiveProfileType(type); syncProfileUI(); refresh(); status.style.color = '#77dd77'; status.textContent = 'Mode enregistre avec succes !' } catch(err) { status.style.color = '#ff7777'; status.textContent = err.message } }
+    activateLocal.onclick = () => selectProfile('local')
+    activateOfficial.onclick = () => selectProfile('official')
 
     function refresh() {
         const profile = ConfigManager.getLocalProfile()
 
         name.textContent = profile?.username || 'Aucun profil local'
+        const mode = ConfigManager.getActiveProfileType()
+        activeType.textContent = 'Mode selectionne : ' + mode
+        activateLocal.disabled = !profile || mode === 'local'
+        activateOfficial.disabled = mode === 'official'
         input.value = profile?.username || ''
         remove.disabled = !profile
         save.disabled = true
@@ -1599,7 +1609,7 @@ function prepareLocalProfileSettings() {
 
     save.onclick = () => {
         try {
-            ConfigManager.setLocalProfile(input.value)
+            ConfigManager.setLocalProfile(input.value); syncProfileUI()
             refresh()
             status.style.color = '#77dd77'
             status.textContent = 'Profil enregistre avec succes !'
@@ -1611,7 +1621,7 @@ function prepareLocalProfileSettings() {
 
     remove.onclick = () => {
         try {
-            ConfigManager.removeLocalProfile()
+            ConfigManager.removeLocalProfile(); syncProfileUI()
             refresh()
             status.style.color = '#77dd77'
             status.textContent = 'Profil supprime avec succes !'

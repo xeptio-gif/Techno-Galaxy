@@ -102,6 +102,7 @@ const DEFAULT_CONFIG = {
     selectedAccount: null,
     authenticationDatabase: {},
     localProfile: null,
+    activeProfileType: 'official',
     modConfigurations: [],
     javaConfig: {}
 }
@@ -883,19 +884,23 @@ exports.getLocalProfile = function(){
 }
 
 exports.setLocalProfile = function(username){
-    if(typeof username !== 'string' ||
-       !/^[a-zA-Z0-9_]{3,16}$/.test(username)){
+    if(!require('./localprofile').isValidUsername(username)){
         throw new Error('Pseudonyme invalide')
     }
 
-    config.localProfile = {
-        username: username
-    }
-
-    exports.save()
+    const previous = config.localProfile
+    config.localProfile = { username: username }
+    try { exports.save() } catch(err) { config.localProfile = previous; throw err }
 }
 
 exports.removeLocalProfile = function(){
+    const previous = config.localProfile
+    const previousType = config.activeProfileType
     config.localProfile = null
-    exports.save()
+    config.activeProfileType = 'official'
+    try { exports.save() } catch(err) { config.localProfile = previous; config.activeProfileType = previousType; throw err }
 }
+
+
+exports.getActiveProfileType = function(){ return config.activeProfileType === 'local' && require('./localprofile').isValidUsername(config.localProfile?.username) ? 'local' : 'official'; };
+exports.setActiveProfileType = function(type){ if(type !== 'official' && type !== 'local') throw new Error('Type de profil invalide'); if(type === 'local' && !require('./localprofile').isValidUsername(config.localProfile?.username)) throw new Error('Profil local invalide'); const previous = config.activeProfileType; config.activeProfileType = type; try { exports.save(); } catch(err) { config.activeProfileType = previous; throw err; } };

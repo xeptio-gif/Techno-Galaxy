@@ -84,7 +84,7 @@ localProfileConfirm.onclick = () => {
     try {
     ConfigManager.setLocalProfile(localProfileUsername.value)
     localProfileError.style.color = '#77dd77'
-    localProfileError.textContent = 'Profil enregistre avec succes !'
+    ConfigManager.setActiveProfileType('local'); localProfileContainer.style.display = 'none'; updateSelectedAccount({displayName: ConfigManager.getLocalProfile().username}); document.getElementById('avatarContainer').style.backgroundImage = 'none'; setLaunchEnabled(false); switchView(getCurrentView(), VIEWS.landing)
 } catch (err) {
     localProfileError.style.color = '#ff7777'
     localProfileError.textContent = err.message

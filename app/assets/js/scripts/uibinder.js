@@ -80,14 +80,21 @@ async function showMainUI(data){
         $('#main').show()
 
         const isLoggedIn = Object.keys(ConfigManager.getAuthAccounts()).length > 0
+        const isLocalSession = ConfigManager.getActiveProfileType() === 'local'
 
         // If this is enabled in a development environment we'll get ratelimited.
         // The relaunch frequency is usually far too high.
-        if(!isDev && isLoggedIn){
+        if(!isDev && isLoggedIn && !isLocalSession){
             validateSelectedAccount()
         }
 
-        if(ConfigManager.isFirstLaunch()){
+        if(isLocalSession){
+            updateSelectedAccount({displayName: ConfigManager.getLocalProfile().username})
+            document.getElementById('avatarContainer').style.backgroundImage = 'none'
+            setLaunchEnabled(false)
+            currentView = VIEWS.landing
+            $(VIEWS.landing).fadeIn(1000)
+        } else if(ConfigManager.isFirstLaunch()){
             currentView = VIEWS.welcome
             $(VIEWS.welcome).fadeIn(1000)
         } else {

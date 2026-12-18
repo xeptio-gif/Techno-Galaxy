@@ -97,7 +97,7 @@ function setDownloadPercentage(percent){
  * @param {boolean} val True to enable, false to disable.
  */
 function setLaunchEnabled(val){
-    document.getElementById('launch_button').disabled = !val
+    document.getElementById('launch_button').disabled = !val || ConfigManager.getActiveProfileType() === 'local'
 }
 
 // Bind launch button
