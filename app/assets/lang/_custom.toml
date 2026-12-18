@@ -5,10 +5,7 @@ title = "Techno-Galaxy"
 
 [ejs.landing]
 mediaGitHubURL = "https://github.com/xeptio-gif/Techno-Galaxy"
-mediaXURL = "#"
-mediaInstagramURL = "#"
-mediaYouTubeURL = "#"
-mediaDiscordURL = "https://discord.gg/zNWUXdt"
+mediaDiscordURL = "https://discord.gg/vAMYwrpFVf"
 
 [ejs.settings]
 sourceGithubLink = "https://github.com/xeptio-gif/Techno-Galaxy"

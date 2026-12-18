@@ -148,7 +148,7 @@ exports.addMicrosoftAccount = async function(authCode) {
         fullAuth.accessToken.refresh_token,
         calculateExpiryDate(now, fullAuth.accessToken.expires_in)
     )
-    ConfigManager.save()
+    await ConfigManager.save()
 
     return ret
 }
@@ -164,7 +164,7 @@ exports.addMicrosoftAccount = async function(authCode) {
 exports.removeMicrosoftAccount = async function(uuid){
     try {
         ConfigManager.removeAuthAccount(uuid)
-        ConfigManager.save()
+        await ConfigManager.save()
         return Promise.resolve()
     } catch (err){
         log.error('Error while removing account', err)
@@ -209,7 +209,7 @@ async function validateSelectedMicrosoftAccount(){
                 calculateExpiryDate(now, res.accessToken.expires_in),
                 calculateExpiryDate(now, res.mcToken.expires_in)
             )
-            ConfigManager.save()
+            await ConfigManager.save()
             return true
         } catch(_err) {
             return false
@@ -227,7 +227,7 @@ async function validateSelectedMicrosoftAccount(){
                 current.microsoft.expires_at,
                 calculateExpiryDate(now, res.mcToken.expires_in)
             )
-            ConfigManager.save()
+            await ConfigManager.save()
             return true
         }
         catch(_err) {

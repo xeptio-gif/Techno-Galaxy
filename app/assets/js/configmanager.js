@@ -1,4 +1,3 @@
-const fs   = require('fs-extra')
 const { LoggerUtil } = require('helios-core')
 const os   = require('os')
 const path = require('path')
@@ -9,9 +8,11 @@ const sysRoot = process.env.APPDATA || (process.platform == 'darwin' ? process.e
 
 const dataPath = path.join(sysRoot, '.techno-galaxy')
 
+const inMain = process.type === 'browser'
+const launcherAPI = inMain ? null : require('./launcher-api')(require('electron').ipcRenderer)
 const launcherPathArguments = process.argv.filter(arg => arg.startsWith('--tg-user-data='))
-if (launcherPathArguments.length !== 1) throw new Error('Invalid launcher directory argument')
-const launcherDir = Buffer.from(launcherPathArguments[0].slice('--tg-user-data='.length), 'base64').toString('utf8')
+if (!inMain && launcherPathArguments.length !== 1) throw new Error('Invalid launcher directory argument')
+const launcherDir = inMain ? require('electron').app.getPath('userData') : Buffer.from(launcherPathArguments[0].slice('--tg-user-data='.length), 'base64').toString('utf8')
 if (!path.isAbsolute(launcherDir) || launcherDir.includes(String.fromCharCode(0))) throw new Error('Invalid launcher directory')
 
 /**
@@ -44,7 +45,7 @@ exports.setDataDirectory = function(dataDirectory){
 
 const configPath = path.join(exports.getLauncherDirectory(), 'config.json')
 const configPathLEGACY = path.join(dataPath, 'config.json')
-const firstLaunch = !fs.existsSync(configPath) && !fs.existsSync(configPathLEGACY)
+let firstLaunch = inMain ? !require('fs').existsSync(configPath) && !require('fs').existsSync(configPathLEGACY) : null
 
 exports.getAbsoluteMinRAM = function(ram){
     if(ram?.minimum != null) {
@@ -112,139 +113,56 @@ let config = null
 /**
  * Save the current configuration to a file.
  */
-const TokenStorage = require('./tokenstorage')
-
-function transformStoredTokens(source, transform) {
-    const copy = JSON.parse(JSON.stringify(source))
-
-    for(const account of Object.values(copy.authenticationDatabase || {})) {
-        if(account.accessToken != null) {
-            account.accessToken = transform(account.accessToken)
-        }
-
-        if(account.microsoft) {
-            if(account.microsoft.access_token != null) {
-                account.microsoft.access_token = transform(account.microsoft.access_token)
-            }
-
-            if(account.microsoft.refresh_token != null) {
-                account.microsoft.refresh_token = transform(account.microsoft.refresh_token)
-            }
-        }
-    }
-
-    return copy
-}
-
+const storage = inMain ? require('./configstorage-main') : null
+let lastSave = Promise.resolve()
 exports.save = function(){
-    const encryptedConfig = transformStoredTokens(
-        config, TokenStorage.encrypt
-    )
-
-    const temporaryPath = configPath + '.' +
-        require('crypto').randomUUID() + '.tmp'
-
-    try {
-        fs.writeFileSync(
-            temporaryPath,
-            JSON.stringify(encryptedConfig, null, 4),
-            {
-                encoding: 'UTF-8',
-                mode: 0o600,
-                flag: 'wx'
-            }
-        )
-
-        fs.renameSync(temporaryPath, configPath)
-
-    } catch(err) {
-        try {
-            fs.unlinkSync(temporaryPath)
-        } catch(cleanupError) {
-            // Temporary file cleanup failed.
-        }
-
+    const operation = inMain ? storage.saveConfig(configPath, config) : launcherAPI.configSave(config)
+    lastSave = operation
+    operation.catch(() => {
         logger.error('Unable to save secure configuration.')
-
-        throw new Error(
-            'Impossible de sauvegarder la configuration.'
-        )
-    }
+    })
+    return operation
 }
-
-/**
- * Load the configuration into memory. If a configuration file exists,
- * that will be read and saved. Otherwise, a default configuration will
- * be generated. Note that "resolved" values default to null and will
- * need to be externally assigned.
- */
+exports.waitForSave = () => lastSave
+exports.getStartupSnapshot = function(){
+    if (!inMain || !config) throw new Error('Configuration unavailable')
+    return {config, firstLaunch}
+}
 exports.load = function(){
-    let doLoad = true
-
-    if(!fs.existsSync(configPath)){
-        // Create all parent directories.
-        fs.ensureDirSync(path.join(configPath, '..'))
-        if(fs.existsSync(configPathLEGACY)){
-            fs.moveSync(configPathLEGACY, configPath)
-        } else {
-            doLoad = false
-            config = DEFAULT_CONFIG
-            exports.save()
-        }
+    if (inMain) throw new Error('Use loadMain')
+    const result = launcherAPI.configStartup()
+    if (!result || !result.config) throw new Error('Configuration unavailable')
+    config = result.config
+    firstLaunch = result.firstLaunch
+}
+exports.loadMain = async function(){
+    if (!inMain) throw new Error('Main process required')
+    const fsp = require('fs/promises')
+    await fsp.mkdir(launcherDir, {recursive:true})
+    let source
+    try { source = await fsp.readFile(configPath, 'utf8') }
+    catch (err) {
+        if (err.code !== 'ENOENT') throw err
+        try { source = await fsp.readFile(configPathLEGACY, 'utf8') }
+        catch (legacyErr) { if (legacyErr.code !== 'ENOENT') throw legacyErr }
     }
-    if(doLoad){
-        let doValidate = false
-        try {
-            config = JSON.parse(fs.readFileSync(configPath, 'UTF-8'))
-            doValidate = true
-        } catch (err){
-            logger.error('Unable to read configuration file.')
-
-            config = null
-
-            throw new Error(
-                'Configuration illisible. Le fichier original a ete conserve.'
-            )
-        }
-        if(doValidate){
-            try {
-                config = transformStoredTokens(
-                    config, TokenStorage.decrypt
-                )
-
-                delete config.localProfile
-                delete config.activeProfileType
-
-                config = validateKeySet(DEFAULT_CONFIG, config)
-                // TECHNO-GALAXY - Migration des anciens comptes
-                for (const [uuid, account] of Object.entries(config.authenticationDatabase)) {
-                    if (account && account.type === 'mojang') delete config.authenticationDatabase[uuid]
-                }
-                if (!Object.prototype.hasOwnProperty.call(config.authenticationDatabase, config.selectedAccount)) {
-                    config.selectedAccount = Object.keys(config.authenticationDatabase).find(uuid => config.authenticationDatabase[uuid]?.type === 'microsoft') || null
-                }
-
-                const accounts = Object.values(
-                    config.authenticationDatabase || {}
-                )
-
-                if(accounts.length > 0 && !TokenStorage.isAvailable()) {
-                    throw new Error('Secure storage unavailable')
-                }
-
-            } catch(err) {
-                logger.error('Unable to unlock secure account storage.')
-
-                config = null
-
-                throw new Error(
-                    'Impossible de charger les comptes en toute securite.'
-                )
-            }
-            exports.save()
-        }
+    config = source === undefined ? JSON.parse(JSON.stringify(DEFAULT_CONFIG)) : await storage.decryptConfig(JSON.parse(source))
+    delete config.localProfile
+    delete config.activeProfileType
+    config = validateKeySet(DEFAULT_CONFIG, config)
+    for (const [uuid, account] of Object.entries(config.authenticationDatabase)) {
+        if (account && account.type === 'mojang') delete config.authenticationDatabase[uuid]
     }
-    logger.info('Successfully Loaded')
+    if (!Object.prototype.hasOwnProperty.call(config.authenticationDatabase, config.selectedAccount)) {
+        config.selectedAccount = Object.keys(config.authenticationDatabase).find(uuid => config.authenticationDatabase[uuid]?.type === 'microsoft') || null
+    }
+    if (Object.keys(config.authenticationDatabase).length && !(await require('./tokenstorage-main').isAvailable())) throw new Error('Secure storage unavailable')
+    await exports.save()
+}
+exports.persistSnapshot = async function(snapshot){
+    if (!inMain || !snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) || !snapshot.authenticationDatabase || !snapshot.settings) throw new Error('Invalid configuration')
+    await storage.saveConfig(configPath, snapshot)
+    config = snapshot
 }
 
 /**
@@ -316,7 +234,7 @@ exports.getNewsCache = function(){
  * @param {Object} newsCache The new news cache object.
  */
 exports.setNewsCache = function(newsCache){
-    config.newsCache = newsCache
+    config.newsCache = { ...newsCache, date: Number.isFinite(newsCache.date) ? newsCache.date : null }
 }
 
 /**

@@ -19,7 +19,10 @@ function isEncrypted(value) {
 async function encrypt(value) {
     if (value == null || value === '') return value
     if (typeof value !== 'string') throw new Error('Invalid token format')
-    if (isEncrypted(value)) return value
+    if (isEncrypted(value)) {
+        await decrypt(value)
+        return value
+    }
     if (!(await isAvailable())) throw new Error('Secure storage unavailable')
     const encrypted = await safeStorage.encryptStringAsync(value)
     return PREFIX + encrypted.toString('base64')
@@ -33,10 +36,7 @@ async function decrypt(value) {
     if (!buffer.length || buffer.toString('base64') !== encoded) {
         throw new Error('Invalid encrypted token')
     }
-    let decrypted = await safeStorage.decryptStringAsync(buffer)
-    if (decrypted.shouldReEncrypt) {
-        decrypted = await safeStorage.decryptStringAsync(buffer)
-    }
+    const decrypted = await safeStorage.decryptStringAsync(buffer)
     if (typeof decrypted.result !== 'string') throw new Error('Invalid decrypted token')
     return decrypted.result
 }

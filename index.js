@@ -1,5 +1,3 @@
-const remoteMain = require('@electron/remote/main')
-remoteMain.initialize()
 
 // Requirements
 const { app, BrowserWindow, ipcMain, Menu, shell, dialog } = require('electron')
@@ -17,7 +15,11 @@ const LangLoader                        = require('./app/assets/js/langloader')
 LangLoader.setupLanguage()
 
 // Setup auto updater.
+let updaterInitialized = false
+let updateDownloaded = false
 function initAutoUpdater(event, data) {
+    if (updaterInitialized) return
+    updaterInitialized = true
 
     if(data){
         autoUpdater.allowPrerelease = true
@@ -34,12 +36,15 @@ function initAutoUpdater(event, data) {
         autoUpdater.autoDownload = false
     }
     autoUpdater.on('update-available', (info) => {
+        updateDownloaded = false
         event.sender.send('autoUpdateNotification', 'update-available', info)
     })
     autoUpdater.on('update-downloaded', (info) => {
+        updateDownloaded = true
         event.sender.send('autoUpdateNotification', 'update-downloaded', info)
     })
     autoUpdater.on('update-not-available', (info) => {
+        updateDownloaded = false
         event.sender.send('autoUpdateNotification', 'update-not-available', info)
     })
     autoUpdater.on('checking-for-update', () => {
@@ -51,7 +56,9 @@ function initAutoUpdater(event, data) {
 }
 
 // Open channel to listen for update actions.
-ipcMain.on('autoUpdateAction', (event, arg, data) => {
+ipcMain.on('autoUpdateAction', (event, ...args) => {
+    const [arg, data] = args
+    if (args.length < 1 || args.length > 2) return
     const allowedActions = [
         'initAutoUpdater',
         'checkForUpdate',
@@ -94,7 +101,8 @@ ipcMain.on('autoUpdateAction', (event, arg, data) => {
             }
             break
         case 'installUpdateNow':
-            autoUpdater.quitAndInstall()
+            if (!updateDownloaded) return
+            requestShutdown(() => autoUpdater.quitAndInstall())
             break
         default:
             console.log('Unknown argument', arg)
@@ -102,7 +110,9 @@ ipcMain.on('autoUpdateAction', (event, arg, data) => {
     }
 })
 // Redirect distribution index event from preloader to renderer.
-ipcMain.on('distributionIndexDone', (event, res) => {
+ipcMain.on('distributionIndexDone', (event, ...args) => {
+    if (args.length !== 1) return
+    const [res] = args
     if(!isTrustedIPC(event)) return
     if(typeof res !== 'boolean') return
     event.sender.send('distributionIndexDone', res)
@@ -174,7 +184,7 @@ function validateModTrashPath(filePath) {
 
 // Handle trash item.
 ipcMain.handle(SHELL_OPCODE.TRASH_ITEM, async (event, ...args) => {
-    if(!isTrustedIPC(event)) return { result: false, error: 'Access denied' }
+    if(!isTrustedIPC(event) || args.length !== 1) return { result: false, error: 'Access denied' }
     try {
         await shell.trashItem(validateModTrashPath(args[0]))
         return {
@@ -183,7 +193,7 @@ ipcMain.handle(SHELL_OPCODE.TRASH_ITEM, async (event, ...args) => {
     } catch(error) {
         return {
             result: false,
-            error: error
+            error: 'Unable to trash item'
         }
     }
 })
@@ -342,6 +352,65 @@ function isTrustedIPC(event) {
     )
 }
 
+const DiscordMain = require('./app/assets/js/discordwrapper')
+const discordStatuses = Object.freeze({ launcher: 'Dans le launcher', starting: 'Lancement de Minecraft...', loading: LangLoader.queryJS('landing.discord.loading'), menu: 'Dans le menu Minecraft', joining: LangLoader.queryJS('landing.discord.joining'), joined: LangLoader.queryJS('landing.discord.joined') })
+ipcMain.handle('tg:discord-start', (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 0) throw new Error('Access denied')
+    DiscordMain.initRPC({ clientId: '1582735699562463274' }, { shortId: 'Techno-Galaxy', largeImageKey: 'techno_galaxy', largeImageText: 'Techno-Galaxy' }, discordStatuses.launcher)
+})
+ipcMain.handle('tg:discord-status', (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 1 || typeof args[0] !== 'string' || !Object.hasOwn(discordStatuses, args[0])) throw new Error('Access denied')
+    DiscordMain.updateDetails(discordStatuses[args[0]])
+})
+
+ipcMain.handle('tg:open-instance-folder', async (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 1) throw new Error('Access denied')
+    try {
+        const folder = require('./app/assets/js/instance-folder')(ConfigManagerMain.getDataDirectory(), ConfigManagerMain.getSelectedServer(), args[0])
+        if (await shell.openPath(folder)) throw new Error('Open failed')
+        return true
+    } catch (_) { throw new Error('Unable to open instance folder') }
+})
+const InstanceModWrite = require('./app/assets/js/instance-mod-write')
+for (const [channel, count, operation] of [
+    ['tg:import-instance-files', 2, InstanceModWrite.importFiles],
+    ['tg:toggle-instance-mod', 2, InstanceModWrite.toggle],
+    ['tg:trash-instance-mod', 1, async (root, server, name) => { await shell.trashItem(InstanceModWrite.modPath(root, server, name)); return true }]
+]) {
+    ipcMain.handle(channel, async (event, ...args) => {
+        if (!isTrustedIPC(event) || args.length !== count) throw new Error('Access denied')
+        try { return await operation(ConfigManagerMain.getDataDirectory(), ConfigManagerMain.getSelectedServer(), ...args) }
+        catch (_) { throw new Error('Unable to modify instance files') }
+    })
+}
+const InstanceModScan = require('./app/assets/js/instance-mod-scan')
+for (const [channel, scan] of [['tg:scan-mods', InstanceModScan.scanMods], ['tg:scan-shaders', InstanceModScan.scanShaders]]) {
+    ipcMain.handle(channel, (event, ...args) => {
+        if (!isTrustedIPC(event) || args.length !== 0) throw new Error('Access denied')
+        try { return scan(ConfigManagerMain.getDataDirectory(), ConfigManagerMain.getSelectedServer()) }
+        catch (_) { throw new Error('Unable to scan instance files') }
+    })
+}
+const ShaderSettings = require('./app/assets/js/shader-settings')
+for (const [channel,count,operation] of [['tg:get-shader-setting',0,ShaderSettings.get],['tg:set-shader-setting',1,ShaderSettings.set]]) {
+    ipcMain.handle(channel,(event,...args)=>{
+        if(!isTrustedIPC(event) || args.length !== count) throw new Error('Access denied')
+        try { return operation(ConfigManagerMain.getDataDirectory(),ConfigManagerMain.getSelectedServer(),...args) }
+        catch (_) { throw new Error('Unable to access shader settings') }
+    })
+}
+ipcMain.handle('tg:memory-info', (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 0) throw new Error('Access denied')
+    const os = require('os')
+    return { total: os.totalmem(), free: os.freemem() }
+})
+ipcMain.handle('tg:open-external', async (event, ...args) => {
+    if (!isTrustedIPC(event) || args.length !== 1 || typeof args[0] !== 'string' || args[0].length > 4096) throw new Error('Access denied')
+    const url = new URL(args[0])
+    if (url.protocol !== 'https:' || url.username || url.password) throw new Error('Invalid URL')
+    await shell.openExternal(url.href)
+})
+
 ipcMain.on('tg:window-action', (event, ...args) => {
     if (!isTrustedIPC(event)) return
     const [action, value] = args
@@ -383,6 +452,39 @@ ipcMain.on('tg:devtools-toggle', (event, ...args) => {
     win.webContents.toggleDevTools()
 })
 
+const validateSnapshot = require('./app/assets/js/ipc-config-validator')
+const ConfigManagerMain = require('./app/assets/js/configmanager')
+const ConfigStorageMain = require('./app/assets/js/configstorage-main')
+let closeAllowed = false
+let shutdownPending = false
+let saveDialogOpen = false
+function notifySaveFailure() {
+    if (saveDialogOpen) return
+    saveDialogOpen = true
+    const options = { type: 'error', title: 'Techno-Galaxy', message: 'Impossible de sauvegarder la configuration.', detail: 'Les modifications peuvent ne pas etre enregistrees. Verifiez le disque et le coffre de cles, puis reessayez. En cas d echec a la fermeture, le launcher reste ouvert.', buttons: ['OK'] }
+    const result = win && !win.isDestroyed() ? dialog.showMessageBox(win, options) : dialog.showMessageBox(options)
+    result.catch(() => {}).finally(() => { saveDialogOpen = false })
+}
+const saveCoordinator = require('./app/assets/js/save-coordinator')(snapshot => ConfigManagerMain.persistSnapshot(snapshot), () => ConfigStorageMain.waitForPendingSaves(), notifySaveFailure)
+ipcMain.on('tg:config-startup', (event, ...args) => {
+    if (args.length !== 0 || !isTrustedIPC(event)) { event.returnValue = null; return }
+    try { event.returnValue = ConfigManagerMain.getStartupSnapshot() }
+    catch (_) { event.returnValue = null }
+})
+ipcMain.handle('tg:config-save', async (event, ...args) => {
+    if (args.length !== 1 || !isTrustedIPC(event)) throw new Error('Configuration save refused')
+    return saveCoordinator.save(validateSnapshot(args[0]))
+})
+async function requestShutdown(action) {
+    if (shutdownPending || closeAllowed) return
+    shutdownPending = true
+    try {
+        if (await saveCoordinator.drain()) {
+            closeAllowed = true
+            action()
+        }
+    } finally { shutdownPending = false }
+}
 function createWindow() {
 
     win = new BrowserWindow({
@@ -398,7 +500,6 @@ function createWindow() {
         },
         backgroundColor: '#171614'
     })
-    remoteMain.enable(win.webContents)
     win.webContents.on('devtools-opened', () => {
         if (!win.isDestroyed()) win.webContents.send('tg:devtools-opened')
     })
@@ -446,7 +547,13 @@ function createWindow() {
 
     win.resizable = true
 
+    win.on('close', event => {
+        if (closeAllowed) return
+        event.preventDefault()
+        requestShutdown(() => { if (win && !win.isDestroyed()) win.close() })
+    })
     win.on('closed', () => {
+        DiscordMain.shutdownRPC()
         win = null
     })
 }
@@ -531,8 +638,17 @@ function getPlatformIcon(filename){
     return path.join(__dirname, 'app', 'assets', 'images', `${filename}.${ext}`)
 }
 
-app.on('ready', createWindow)
+app.on('ready', async () => {
+    try { await ConfigManagerMain.loadMain(); createWindow() }
+    catch (_) { dialog.showErrorBox('Techno-Galaxy', 'Impossible de charger la configuration en toute securite.'); app.exit(1) }
+})
 app.on('ready', createMenu)
+
+app.on('before-quit', event => {
+    if (closeAllowed) return
+    event.preventDefault()
+    requestShutdown(() => app.quit())
+})
 
 app.on('window-all-closed', () => {
     // On macOS it is common for applications and their menu bar

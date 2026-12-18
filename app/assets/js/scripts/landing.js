@@ -28,7 +28,7 @@ const {
 }                             = require('helios-core/java')
 
 // Internal Requirements
-const DiscordWrapper          = require('./assets/js/discordwrapper')
+const updateDiscordStatus = status => launcherAPI.discordStatus(status).catch(() => {})
 const ProcessBuilder          = require('./assets/js/processbuilder')
 const ForgeInstaller          = require('./assets/js/forgeinstaller')
 const DOMPurify               = require('dompurify')(window)
@@ -87,7 +87,7 @@ function setLaunchPercentage(percent){
  * @param {number} percent Percentage (0-100)
  */
 function setDownloadPercentage(percent){
-    ipcRenderer.send('tg:window-action', 'progress', percent/100)
+    launcherAPI.progress(percent/100)
     setLaunchPercentage(percent)
 }
 
@@ -197,15 +197,27 @@ const refreshMojangStatuses = async function(){
         statuses = MojangRestAPI.getDefaultStatuses()
     }
     
-    greenCount = 0
-    greyCount = 0
+    // Display only the relevant services; leave authentication APIs untouched.
+    const serviceLabels = new Map([
+        ['Multiplayer Session Service', 'Sessions multijoueurs Minecraft'],
+        ['Microsoft OAuth Server', 'Authentification Microsoft'],
+        ['Xbox Live Auth Server', 'Authentification Xbox Live'],
+        ['Xbox Live Gatekeeper', 'Autorisations Xbox Live'],
+        ['Minecraft API for Microsoft Accounts', 'API Minecraft pour Microsoft'],
+        ['Minecraft Skins', 'Skins Minecraft'],
+        ['Public API', 'API publique Minecraft'],
+        ['Minecraft Profile for Microsoft Accounts', 'Profils Minecraft']
+    ])
+    statuses = statuses.filter(service => service.name !== 'Mojang Accounts Website')
+    let greenCount = 0
+    let greyCount = 0
 
     for(let i=0; i<statuses.length; i++){
         const service = statuses[i]
 
         const tooltipHTML = `<div class="mojangStatusContainer">
             <span class="mojangStatusIcon" style="color: ${safeMojangColor(MojangRestAPI.statusToHex(service.status))};">&#8226;</span>
-            <span class="mojangStatusName">${escapeOverlayHTML(service.name)}</span>
+            <span class="mojangStatusName">${escapeOverlayHTML(serviceLabels.get(service.name) || service.name)}</span>
         </div>`
         if(service.essential){
             tooltipEssentialHTML += tooltipHTML
@@ -406,7 +418,7 @@ async function downloadJava(effectiveJavaOptions, launchAfter = true) {
 
     // Extract
     // Show installing progress bar.
-    ipcRenderer.send('tg:window-action', 'progress', 2)
+    launcherAPI.progress(2)
 
     // Wait for extration to complete.
     const eLStr = Lang.queryJS('landing.downloadJava.extractingJava')
@@ -424,7 +436,7 @@ async function downloadJava(effectiveJavaOptions, launchAfter = true) {
     const newJavaExec = await extractJdk(asset.path)
 
     // Extraction complete, remove the loading from the OS progress bar.
-    ipcRenderer.send('tg:window-action', 'progress', -1)
+    launcherAPI.progress(-1)
 
     // Extraction completed successfully.
     ConfigManager.setJavaExecutable(ConfigManager.getSelectedServer(), newJavaExec)
@@ -587,7 +599,7 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
     }
 
     // Remove download bar.
-    ipcRenderer.send('tg:window-action', 'progress', -1)
+    launcherAPI.progress(-1)
 
     fullRepairModule.destroyReceiver()
 
@@ -618,7 +630,7 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
         const onLoadComplete = () => {
             toggleLaunchArea(false)
             if(hasRPC){
-                DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.loading'))
+                updateDiscordStatus('loading')
                 proc.stdout.on('data', gameStateChange)
             }
             proc.stdout.removeListener('data', tempListener)
@@ -645,11 +657,11 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
         const gameStateChange = function(data){
             data = data.trim()
             if(data.includes('ClientPlayerNetworkEvent$LoggingOut')){
-                DiscordWrapper.updateDetails('Dans le menu Minecraft')
+                updateDiscordStatus('menu')
             } else if(SERVER_JOINED_REGEX.test(data) || data.includes("Connected to a modded server.")){
-                DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joined'))
+                updateDiscordStatus('joined')
             } else if(GAME_JOINED_REGEX.test(data)){
-                DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.joining'))
+                updateDiscordStatus('joining')
             }
         }
 
@@ -673,10 +685,10 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
 
             // Techno-Galaxy Discord Rich Presence
             hasRPC = true
-            DiscordWrapper.updateDetails('Lancement de Minecraft...')
+            updateDiscordStatus('starting')
 
             proc.on('close', (code, signal) => {
-                DiscordWrapper.updateDetails('Dans le launcher')
+                updateDiscordStatus('launcher')
                 hasRPC = false
                 proc = null
             })

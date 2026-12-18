@@ -1,5 +1,5 @@
 // Requirements
-const os     = require('os')
+let settingsTotalMemory = 0
 const semver = require('semver')
 
 const DropinModUtil  = require('./assets/js/dropinmodutil')
@@ -46,7 +46,7 @@ function bindFileSelectors(){
         
         ele.onclick = async e => {
             const isJavaExecSel = ele.id === 'settingsJavaExecSel'
-            const res = await ipcRenderer.invoke('tg:select-path', isJavaExecSel ? 'java' : 'directory').catch(() => ({ canceled: true, filePaths: [] }))
+            const res = await launcherAPI.selectPath(isJavaExecSel ? 'java' : 'directory').catch(() => ({ canceled: true, filePaths: [] }))
             if(!res.canceled) {
                 ele.previousElementSibling.value = res.filePaths[0]
                 if(isJavaExecSel) {
@@ -303,18 +303,23 @@ function settingsSaveDisabled(v){
     settingsNavDone.disabled = v
 }
 
-function fullSettingsSave() {
+async function fullSettingsSave() {
     saveSettingsValues()
     saveModConfiguration()
-    ConfigManager.save()
-    saveDropinModConfiguration()
-    saveShaderpackSettings()
+    await ConfigManager.save()
+    await saveDropinModConfiguration()
+    await saveShaderpackSettings()
 }
 
-/* Closes the settings view and saves all data. */
-settingsNavDone.onclick = () => {
-    fullSettingsSave()
-    switchView(getCurrentView(), VIEWS.landing)
+/* Closes the settings view only after configuration is saved. */
+settingsNavDone.onclick = async () => {
+    settingsSaveDisabled(true)
+    try {
+        await fullSettingsSave()
+        switchView(getCurrentView(), VIEWS.landing)
+    } catch (_) {
+        console.error('Unable to save settings.')
+    } finally { settingsSaveDisabled(false) }
 }
 
 /**
@@ -328,12 +333,12 @@ const msftLogoutLogger = LoggerUtil.getLogger('Microsoft Logout')
 // Bind the add microsoft account button.
 document.getElementById('settingsAddMicrosoftAccount').onclick = (e) => {
     switchView(getCurrentView(), VIEWS.waiting, 500, 500, () => {
-        ipcRenderer.send(MSFT_OPCODE.OPEN_LOGIN, VIEWS.settings, VIEWS.settings)
+        launcherAPI.login(VIEWS.settings, VIEWS.settings)
     })
 }
 
 // Bind reply for Microsoft Login.
-ipcRenderer.on(MSFT_OPCODE.REPLY_LOGIN, (_, ...arguments_) => {
+launcherAPI.onLogin((...arguments_) => {
     if (arguments_[0] === MSFT_REPLY_TYPE.ERROR) {
 
         const viewOnClose = arguments_[2]
@@ -490,13 +495,13 @@ function processLogOut(val, isLastAccount){
     if(targetAcc.type === 'microsoft') {
         msAccDomElementCache = parent
         switchView(getCurrentView(), VIEWS.waiting, 500, 500, () => {
-            ipcRenderer.send(MSFT_OPCODE.OPEN_LOGOUT, uuid, isLastAccount)
+            launcherAPI.logout(uuid, isLastAccount)
         })
     }
 }
 
 // Bind reply for Microsoft Logout.
-ipcRenderer.on(MSFT_OPCODE.REPLY_LOGOUT, (_, ...arguments_) => {
+launcherAPI.onLogout((...arguments_) => {
     if (arguments_[0] === MSFT_REPLY_TYPE.ERROR) {
         switchView(getCurrentView(), VIEWS.settings, 500, 500, () => {
 
@@ -807,11 +812,11 @@ let CACHE_DROPIN_MODS
 async function resolveDropinModsForUI(){
     const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
     CACHE_SETTINGS_MODS_DIR = path.join(ConfigManager.getInstanceDirectory(), serv.rawServer.id, 'mods')
-    CACHE_DROPIN_MODS = DropinModUtil.scanForDropinMods(CACHE_SETTINGS_MODS_DIR, serv.rawServer.minecraftVersion)
+    CACHE_DROPIN_MODS = await launcherAPI.scanMods()
 
     let dropinMods = ''
 
-    for(dropin of CACHE_DROPIN_MODS){
+    for(const dropin of CACHE_DROPIN_MODS){
         dropinMods += `<div id="${escapeOverlayHTML(dropin.fullName)}" class="settingsBaseMod settingsDropinMod" ${!dropin.disabled ? 'enabled' : ''}>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
@@ -842,7 +847,7 @@ function bindDropinModsRemoveButton(){
     Array.from(sEls).map((v, index, arr) => {
         v.onclick = async () => {
             const fullName = v.getAttribute('remmod')
-            const res = await DropinModUtil.deleteDropinMod(CACHE_SETTINGS_MODS_DIR, fullName)
+            const res = await launcherAPI.trashInstanceMod(fullName).catch(() => false)
             if(res){
                 document.getElementById(fullName).remove()
             } else {
@@ -862,14 +867,19 @@ function bindDropinModsRemoveButton(){
  * Bind functionality to the file system button for the selected
  * server configuration.
  */
+function showInstanceFolderError(){
+    setOverlayContent('Dossier inaccessible', 'Impossible d’ouvrir le dossier de cette instance.', 'OK')
+    setOverlayHandler(null)
+    toggleOverlay(true)
+}
+
 function bindDropinModFileSystemButton(){
     const fsBtn = document.getElementById('settingsDropinFileSystemButton')
     fsBtn.onclick = () => {
-        DropinModUtil.validateDir(CACHE_SETTINGS_MODS_DIR)
-        shell.openPath(CACHE_SETTINGS_MODS_DIR)
+        launcherAPI.openInstanceFolder('mods').catch(() => showInstanceFolderError())
     }
     fsBtn.ondragenter = e => {
-        e.dataTransfer.dropEffect = 'move'
+        e.dataTransfer.dropEffect = 'copy'
         fsBtn.setAttribute('drag', '')
         e.preventDefault()
     }
@@ -884,7 +894,7 @@ function bindDropinModFileSystemButton(){
         fsBtn.removeAttribute('drag')
         e.preventDefault()
 
-        DropinModUtil.addDropinMods(e.dataTransfer.files, CACHE_SETTINGS_MODS_DIR)
+        try { await launcherAPI.importInstanceFiles('mods', Array.from(e.dataTransfer.files, f => require('electron').webUtils.getPathForFile(f))) } catch (_) { showInstanceFolderError() }
         await reloadDropinMods()
     }
 }
@@ -893,13 +903,13 @@ function bindDropinModFileSystemButton(){
  * Save drop-in mod states. Enabling and disabling is just a matter
  * of adding/removing the .disabled extension.
  */
-function saveDropinModConfiguration(){
-    for(dropin of CACHE_DROPIN_MODS){
+async function saveDropinModConfiguration(){
+    for(const dropin of CACHE_DROPIN_MODS){
         const dropinUI = document.getElementById(dropin.fullName)
         if(dropinUI != null){
             const dropinUIEnabled = dropinUI.hasAttribute('enabled')
             if(DropinModUtil.isDropinModEnabled(dropin.fullName) != dropinUIEnabled){
-                DropinModUtil.toggleDropinMod(CACHE_SETTINGS_MODS_DIR, dropin.fullName, dropinUIEnabled).catch(err => {
+                await launcherAPI.toggleInstanceMod(dropin.fullName, dropinUIEnabled).catch(err => {
                     if(!isOverlayVisible()){
                         setOverlayContent(
                             Lang.queryJS('settings.dropinMods.failedToggleTitle'),
@@ -909,6 +919,7 @@ function saveDropinModConfiguration(){
                         setOverlayHandler(null)
                         toggleOverlay(true)
                     }
+                    throw err
                 })
             }
         }
@@ -920,9 +931,7 @@ function saveDropinModConfiguration(){
 document.addEventListener('keydown', async (e) => {
     if(getCurrentView() === VIEWS.settings && selectedSettingsTab === 'settingsTabMods'){
         if(e.key === 'F5'){
-            await reloadDropinMods()
-            saveShaderpackSettings()
-            await resolveShaderpacksForUI()
+            try { await reloadDropinMods(); await saveShaderpackSettings(); await resolveShaderpacksForUI() } catch (_) { showInstanceFolderError() }
         }
     }
 })
@@ -936,7 +945,6 @@ async function reloadDropinMods(){
 
 // Shaderpack
 
-let CACHE_SETTINGS_INSTANCE_DIR
 let CACHE_SHADERPACKS
 let CACHE_SELECTED_SHADERPACK
 
@@ -944,10 +952,8 @@ let CACHE_SELECTED_SHADERPACK
  * Load shaderpack information.
  */
 async function resolveShaderpacksForUI(){
-    const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
-    CACHE_SETTINGS_INSTANCE_DIR = path.join(ConfigManager.getInstanceDirectory(), serv.rawServer.id)
-    CACHE_SHADERPACKS = DropinModUtil.scanForShaderpacks(CACHE_SETTINGS_INSTANCE_DIR)
-    CACHE_SELECTED_SHADERPACK = DropinModUtil.getEnabledShaderpack(CACHE_SETTINGS_INSTANCE_DIR)
+    CACHE_SHADERPACKS = await launcherAPI.scanShaders()
+    CACHE_SELECTED_SHADERPACK = await launcherAPI.getShaderSetting()
 
     setShadersOptions(CACHE_SHADERPACKS, CACHE_SELECTED_SHADERPACK)
 }
@@ -955,6 +961,7 @@ async function resolveShaderpacksForUI(){
 function setShadersOptions(arr, selected){
     const cont = document.getElementById('settingsShadersOptions')
     cont.innerHTML = ''
+    document.getElementById('settingsShadersSelected').textContent = selected
     for(let opt of arr) {
         const d = document.createElement('DIV')
         d.textContent = opt.name
@@ -975,25 +982,24 @@ function setShadersOptions(arr, selected){
     }
 }
 
-function saveShaderpackSettings(){
-    let sel = 'OFF'
+async function saveShaderpackSettings(){
+    let sel = null
     for(let opt of document.getElementById('settingsShadersOptions').childNodes){
         if(opt.hasAttribute('selected')){
             sel = opt.getAttribute('value')
         }
     }
-    DropinModUtil.setEnabledShaderpack(CACHE_SETTINGS_INSTANCE_DIR, sel)
+    if(sel === null || sel === CACHE_SELECTED_SHADERPACK) return
+    try { await launcherAPI.setShaderSetting(sel); CACHE_SELECTED_SHADERPACK = sel } catch(err) { showInstanceFolderError(); throw err }
 }
 
 function bindShaderpackButton() {
     const spBtn = document.getElementById('settingsShaderpackButton')
     spBtn.onclick = () => {
-        const p = path.join(CACHE_SETTINGS_INSTANCE_DIR, 'shaderpacks')
-        DropinModUtil.validateDir(p)
-        shell.openPath(p)
+        launcherAPI.openInstanceFolder('shaderpacks').catch(() => showInstanceFolderError())
     }
     spBtn.ondragenter = e => {
-        e.dataTransfer.dropEffect = 'move'
+        e.dataTransfer.dropEffect = 'copy'
         spBtn.setAttribute('drag', '')
         e.preventDefault()
     }
@@ -1008,9 +1014,8 @@ function bindShaderpackButton() {
         spBtn.removeAttribute('drag')
         e.preventDefault()
 
-        DropinModUtil.addShaderpacks(e.dataTransfer.files, CACHE_SETTINGS_INSTANCE_DIR)
-        saveShaderpackSettings()
-        await resolveShaderpacksForUI()
+        try { await launcherAPI.importInstanceFiles('shaderpacks', Array.from(e.dataTransfer.files, f => require('electron').webUtils.getPathForFile(f))) } catch (_) { showInstanceFolderError() }
+        try { await saveShaderpackSettings(); await resolveShaderpacksForUI() } catch (_) { showInstanceFolderError() }
     }
 }
 
@@ -1058,10 +1063,10 @@ Array.from(document.getElementsByClassName('settingsSwitchServerButton')).forEac
 /**
  * Save mod configuration for the current selected server.
  */
-function saveAllModConfigurations(){
+async function saveAllModConfigurations(){
     saveModConfiguration()
-    ConfigManager.save()
-    saveDropinModConfiguration()
+    await ConfigManager.save()
+    await saveDropinModConfiguration()
 }
 
 /**
@@ -1114,7 +1119,7 @@ settingsMinRAMRange.onchange = (e) => {
     // Get reference to range bar.
     const bar = e.target.getElementsByClassName('rangeSliderBar')[0]
     // Calculate effective total memory.
-    const max = os.totalmem()/1073741824
+    const max = settingsTotalMemory/1073741824
 
     // Change range bar color based on the selected value.
     if(sMinV >= max/2){
@@ -1146,7 +1151,7 @@ settingsMaxRAMRange.onchange = (e) => {
     // Get reference to range bar.
     const bar = e.target.getElementsByClassName('rangeSliderBar')[0]
     // Calculate effective total memory.
-    const max = os.totalmem()/1073741824
+    const max = settingsTotalMemory/1073741824
 
     // Change range bar color based on the selected value.
     if(sMaxV >= max/2){
@@ -1273,9 +1278,11 @@ function updateRangedSlider(element, value, notch){
 /**
  * Display the total and available RAM.
  */
-function populateMemoryStatus(){
-    settingsMemoryTotal.innerHTML = Number((os.totalmem()-1073741824)/1073741824).toFixed(1) + 'G'
-    settingsMemoryAvail.innerHTML = Number(os.freemem()/1073741824).toFixed(1) + 'G'
+async function populateMemoryStatus(){
+    const memory = await launcherAPI.memoryInfo()
+    settingsTotalMemory = memory.total
+    settingsMemoryTotal.innerHTML = Number((memory.total-1073741824)/1073741824).toFixed(1) + 'G'
+    settingsMemoryAvail.innerHTML = Number(memory.free/1073741824).toFixed(1) + 'G'
 }
 
 /**
@@ -1336,7 +1343,7 @@ async function prepareJavaTab(){
     const server = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
     bindMinMaxRam(server)
     bindRangeSlider(server)
-    populateMemoryStatus()
+    await populateMemoryStatus()
     populateJavaReqDesc(server)
     populateJvmOptsLink(server)
 }
@@ -1352,7 +1359,7 @@ const settingsAboutChangelogButton = settingsTabAbout.getElementsByClassName('se
 
 // Bind the devtools toggle button.
 document.getElementById('settingsAboutDevToolsButton').onclick = (e) => {
-    ipcRenderer.send('tg:devtools-toggle')
+    launcherAPI.toggleDevTools()
 }
 
 /**
@@ -1481,7 +1488,7 @@ function populateSettingsUpdateInformation(data){
         
         if(process.platform === 'darwin'){
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => {
-                const downloadURL = safeReleaseURL(data.darwindownload); if(downloadURL) { shell.openExternal(downloadURL).catch(() => console.warn("Unable to open release URL.")) }
+                const downloadURL = safeReleaseURL(data.darwindownload); if(downloadURL) { launcherAPI.openExternal(downloadURL).catch(() => console.warn("Unable to open release URL.")) }
             })
         } else {
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadingButton'), true)
@@ -1492,7 +1499,7 @@ function populateSettingsUpdateInformation(data){
         populateVersionInformation(require('../package.json').version, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
         settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), false, () => {
             if(!isDev){
-                ipcRenderer.send('autoUpdateAction', 'checkForUpdate')
+                launcherAPI.checkUpdate()
                 settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkingForUpdatesButton'), true)
             }
         })

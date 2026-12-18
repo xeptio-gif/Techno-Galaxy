@@ -5,9 +5,9 @@ usernameEditButton = "Modifier"
 settingsTooltip = "Paramètres"
 serverStatus = "SERVEUR"
 serverStatusPlaceholder = "HORS LIGNE"
-mojangStatus = "STATUT MOJANG"
-mojangStatusTooltipTitle = "Services"
-mojangStatusNETitle = "Non&nbsp;essentiels"
+mojangStatus = "STATUT DES SERVICES"
+mojangStatusTooltipTitle = "État des services"
+mojangStatusNETitle = "Services complémentaires"
 newsButton = "ACTUALITÉS"
 launchButton = "JOUER"
 launchButtonPlaceholder = "&#8226; Aucun serveur sélectionné"
@@ -24,12 +24,12 @@ loginWithMicrosoft = "Se connecter avec Microsoft"
 cancelButton = "Annuler"
 
 [ejs.overlay]
-serverSelectHeader = "Available Servers"
-serverSelectConfirm = "Select"
-serverSelectCancel = "Cancel"
-accountSelectHeader = "Select an Account"
-accountSelectConfirm = "Select"
-accountSelectCancel = "Cancel"
+serverSelectHeader = "Serveurs disponibles"
+serverSelectConfirm = "Sélectionner"
+serverSelectCancel = "Annuler"
+accountSelectHeader = "Sélectionner un compte"
+accountSelectConfirm = "Sélectionner"
+accountSelectCancel = "Annuler"
 
 [ejs.settings]
 navHeaderText = "Paramètres"
@@ -116,21 +116,21 @@ waiting = "Lancement de Minecraft..."
 state = "Serveur : {shortId}"
 
 [js.index]
-microsoftLoginTitle = "Microsoft Login"
-microsoftLogoutTitle = "Microsoft Logout"
+microsoftLoginTitle = "Connexion Microsoft"
+microsoftLogoutTitle = "Déconnexion Microsoft"
 
 [js.landing.launch]
-pleaseWait = "Please wait.."
-failureTitle = "Error During Launch"
-failureText = "See console (CTRL + Shift + i) for more details."
-okay = "Okay"
+pleaseWait = "Veuillez patienter..."
+failureTitle = "Erreur lors du lancement"
+failureText = "Consultez la console (Ctrl + Maj + I) pour plus de détails."
+okay = "OK"
 
 [js.landing.selectedAccount]
-noAccountSelected = "No Account Selected"
+noAccountSelected = "Aucun compte sélectionné"
 
 [js.landing.selectedServer]
-noSelection = "No Server Selected"
-loading = "Loading.."
+noSelection = "Aucun serveur sélectionné"
+loading = "Chargement..."
 
 [js.landing.serverStatus]
 server = "SERVEUR"
@@ -183,54 +183,54 @@ joining = "Connexion au serveur..."
 joined = "Joue sur Techno-Galaxy"
 
 [js.overlay]
-dismiss = "Dismiss"
+dismiss = "Fermer"
 
 [js.settings.fileSelectors]
-executables = "Executables"
-allFiles = "All Files"
+executables = "Exécutables"
+allFiles = "Tous les fichiers"
 
 [js.settings.mstfLogin]
-errorTitle = "Something Went Wrong"
-errorMessage = "Microsoft authentication failed. Please try again."
+errorTitle = "Une erreur est survenue"
+errorMessage = "Échec de la connexion Microsoft. Veuillez réessayer."
 okButton = "OK"
 
 [js.settings.mstfLogout]
-errorTitle = "Something Went Wrong"
-errorMessage = "Microsoft logout failed. Please try again."
+errorTitle = "Une erreur est survenue"
+errorMessage = "Échec de la déconnexion Microsoft. Veuillez réessayer."
 okButton = "OK"
 
 [js.settings.authAccountSelect]
-selectButton = "Select Account"
-selectedButton = "Selected Account &#10004;"
+selectButton = "Sélectionner le compte"
+selectedButton = "Compte sélectionné &#10004;"
 
 [js.settings.authAccountLogout]
-lastAccountWarningTitle = "Warning<br>This is Your Last Account"
-lastAccountWarningMessage = "In order to use the launcher you must be logged into at least one account. You will need to login again after.<br><br>Are you sure you want to log out?"
-confirmButton = "I'm Sure"
-cancelButton = "Cancel"
+lastAccountWarningTitle = "Attention<br>Il s’agit de votre dernier compte"
+lastAccountWarningMessage = "Vous devez être connecté à au moins un compte pour utiliser le launcher. Vous devrez vous reconnecter.<br><br>Voulez-vous vraiment vous déconnecter ?"
+confirmButton = "Confirmer"
+cancelButton = "Annuler"
 
 [js.settings.authAccountPopulate]
-username = "Username"
+username = "Pseudo"
 uuid = "UUID"
-selectAccount = "Select Account"
-selectedAccount = "Selected Account ✓"
-logout = "Log Out"
+selectAccount = "Sélectionner le compte"
+selectedAccount = "Compte sélectionné ✓"
+logout = "Se déconnecter"
 
 [js.settings.dropinMods]
-removeButton = "Remove"
-deleteFailedTitle = "Failed to Delete<br>Drop-in Mod {fullName}"
-deleteFailedMessage = "Make sure the file is not in use and try again."
-failedToggleTitle = "Failed to Toggle<br>One or More Drop-in Mods"
-okButton = "Okay"
+removeButton = "Supprimer"
+deleteFailedTitle = "Impossible de supprimer<br>le mod {fullName}"
+deleteFailedMessage = "Vérifiez que le fichier n’est pas utilisé, puis réessayez."
+failedToggleTitle = "Impossible de modifier<br>un ou plusieurs mods supplémentaires"
+okButton = "OK"
 
 [js.settings.serverListing]
-mainServer = "Main Server"
+mainServer = "Serveur principal"
 
 [js.settings.java]
-selectedJava = "Selected: Java {version} ({vendor})"
-invalidSelection = "Invalid Selection"
-requiresJava = "Requires Java {major} x64."
-availableOptions = "Available Options for Java {major} (HotSpot VM)"
+selectedJava = "Sélectionné : Java {version} ({vendor})"
+invalidSelection = "Sélection invalide"
+requiresJava = "Java {major} 64 bits est requis."
+availableOptions = "Options disponibles pour Java {major} (HotSpot VM)"
 
 [js.settings.about]
 preReleaseTitle = "Préversion"
@@ -240,28 +240,28 @@ releaseNotesFailed = "Impossible de charger les notes de version."
 [js.settings.updates]
 newReleaseTitle = "Nouvelle mise à jour disponible"
 newPreReleaseTitle = "Nouvelle préversion disponible"
-downloadingButton = "Downloading.."
+downloadingButton = "Téléchargement..."
 downloadButton = 'Télécharger depuis GitHub<span style="font-size: 10px;color: gray;text-shadow: none !important;">Fermez le launcher et lancez le fichier DMG pour effectuer la mise à jour.</span>'
 latestVersionTitle = "Vous disposez de la dernière version"
 checkForUpdatesButton = "Rechercher des mises à jour"
-checkingForUpdatesButton = "Checking for Updates.."
+checkingForUpdatesButton = "Recherche de mises à jour..."
 
 [js.settings.msftLogin]
-errorTitle = "Microsoft Login Failed"
-errorMessage = "We were unable to authenticate your Microsoft account. Please try again."
+errorTitle = "Échec de la connexion Microsoft"
+errorMessage = "Impossible de vous connecter à votre compte Microsoft. Veuillez réessayer."
 okButton = "OK"
 
 [js.uibinder.startup]
-fatalErrorTitle = "Fatal Error: Unable to Load Distribution Index"
-fatalErrorMessage = "A connection could not be established to our servers to download the distribution index. No local copies were available to load. <br><br>The distribution index is an essential file which provides the latest server information. The launcher is unable to start without it. Ensure you are connected to the internet and relaunch the application."
-closeButton = "Close"
+fatalErrorTitle = "Erreur critique : impossible de charger la configuration du serveur"
+fatalErrorMessage = "Impossible de télécharger la configuration du serveur. Aucune copie locale n’est disponible.<br><br>Vérifiez votre connexion Internet et relancez le launcher."
+closeButton = "Fermer"
 
 [js.uibinder.validateAccount]
-failedMessageTitle = "Failed to Refresh Login"
-failedMessage = "We were unable to refresh the login for <strong>{account}</strong>. Please select another account or login again."
-failedMessageSelectAnotherAccount = "We were unable to refresh the login for <strong>{account}</strong>. Please login again."
-loginButton = "Login"
-selectAnotherAccountButton = "Select Another Account"
+failedMessageTitle = "Impossible de renouveler la session"
+failedMessage = "Impossible de renouveler la session de <strong>{account}</strong>. Sélectionnez un autre compte ou reconnectez-vous."
+failedMessageSelectAnotherAccount = "Impossible de renouveler la session de <strong>{account}</strong>. Veuillez vous reconnecter."
+loginButton = "Se connecter"
+selectAnotherAccountButton = "Sélectionner un autre compte"
 
 [js.uicore.autoUpdate]
 checkingForUpdateButton = "Recherche de mises à jour..."
@@ -269,13 +269,13 @@ installNowButton = "Installer maintenant"
 checkForUpdatesButton = "Rechercher des mises à jour"
 
 [js.auth.microsoft.error]
-noProfileTitle = "Error During Login:<br>Profile Not Set Up"
-noProfileDesc = "Your Microsoft account does not yet have a Minecraft profile set up. If you have recently purchased the game or redeemed it through Xbox Game Pass, you have to set up your profile on <a href=\"https://minecraft.net/\">Minecraft.net</a>.<br><br>If you have not yet purchased the game, you can also do that on <a href=\"https://minecraft.net/\">Minecraft.net</a>."
-noXboxAccountTitle = "Error During Login:<br>No Xbox Account"
-noXboxAccountDesc = "Your Microsoft account has no Xbox account associated with it."
-xblBannedTitle = "Error During Login:<br>Xbox Live Unavailable"
-xblBannedDesc = "Your Microsoft account is from a country where Xbox Live is not available or banned."
-under18Title = "Error During Login:<br>Parental Approval Required"
-under18Desc = "Accounts for users under the age of 18 must be added to a Family by an adult."
-unknownTitle = "Unknown Error During Login"
-unknownDesc = "An unknown error has occurred. Please see the console for details."
+noProfileTitle = "Erreur de connexion :<br>profil Minecraft non configuré"
+noProfileDesc = "Votre compte Microsoft ne possède pas encore de profil Minecraft. Configurez votre profil sur Minecraft.net après avoir acheté le jeu ou obtenu un accès via le Xbox Game Pass."
+noXboxAccountTitle = "Erreur de connexion :<br>aucun compte Xbox"
+noXboxAccountDesc = "Aucun compte Xbox n’est associé à votre compte Microsoft."
+xblBannedTitle = "Erreur de connexion :<br>Xbox Live indisponible"
+xblBannedDesc = "Xbox Live est indisponible ou interdit dans le pays associé à votre compte Microsoft."
+under18Title = "Erreur de connexion :<br>autorisation parentale requise"
+under18Desc = "Les comptes des utilisateurs de moins de 18 ans doivent être ajoutés à un groupe familial par un adulte."
+unknownTitle = "Erreur de connexion inconnue"
+unknownDesc = "Une erreur inconnue est survenue. Consultez la console pour plus de détails."

@@ -29,14 +29,14 @@ LangLoader.setupLanguage()
  * 
  * @param {HeliosDistribution} data 
  */
-function onDistroLoad(data){
+async function onDistroLoad(data){
     if(data != null){
         
         // Resolve the selected server if its value has yet to be set.
         if(ConfigManager.getSelectedServer() == null || data.getServerById(ConfigManager.getSelectedServer()) == null){
             logger.info('Determining default selected server..')
             ConfigManager.setSelectedServer(data.getMainServer().rawServer.id)
-            ConfigManager.save()
+            await ConfigManager.save()
         }
     }
      ipcRenderer.send('distributionIndexDone', data != null)
@@ -46,14 +46,14 @@ DistroAPI.getDistribution()
     .then(heliosDistro => {
         logger.info('Loaded distribution index.')
 
-        onDistroLoad(heliosDistro)
+        return onDistroLoad(heliosDistro)
     })
     .catch(err => {
         logger.info('Failed to load an older version of the distribution index.')
         logger.info('Application cannot run.')
         logger.error(err)
 
-        onDistroLoad(null)
+        return onDistroLoad(null)
     })
 
 // Clean up temp dir incase previous launches ended unexpectedly. 

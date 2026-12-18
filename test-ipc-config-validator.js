@@ -1,0 +1,7 @@
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const validate = require('./app/assets/js/ipc-config-validator')
+const valid = () => ({settings:{game:{},launcher:{dataDirectory:path.resolve('test')}},authenticationDatabase:{},javaConfig:{},modConfigurations:[],selectedAccount:null})
+assert.deepEqual(validate(valid()),valid())
+for(const bad of [null, [], {}, {...valid(),selectedAccount:'missing'}, {...valid(),authenticationDatabase:[]}, {...valid(),javaConfig:JSON.parse('{"__proto__":{}}')}, {...valid(),javaConfig:{x:Infinity}}, {...valid(),settings:{game:{},launcher:{dataDirectory:'relative'}}}]) assert.throws(()=>validate(bad))
+const a=valid(); a.authenticationDatabase.a={uuid:'a',type:'microsoft',accessToken:'fake',microsoft:{access_token:'fake',refresh_token:'fake'}}; a.selectedAccount='a'; assert.deepEqual(validate(a),a); a.authenticationDatabase.a.accessToken='encrypted:v1:fake'; assert.throws(()=>validate(a)); console.log('[OK] 11 snapshot validation cases')

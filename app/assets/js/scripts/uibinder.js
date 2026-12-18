@@ -60,7 +60,7 @@ async function showMainUI(data){
 
     if(!isDev){
         loggerAutoUpdater.info('Initializing..')
-        ipcRenderer.send('autoUpdateAction', 'initAutoUpdater', ConfigManager.getAllowPrerelease())
+        launcherAPI.initUpdater(ConfigManager.getAllowPrerelease())
     }
 
       
@@ -125,7 +125,7 @@ function showFatalStartupError(){
                 Lang.queryJS('uibinder.startup.closeButton')
             )
             setOverlayHandler(() => {
-                ipcRenderer.send('tg:window-action', 'close')
+                launcherAPI.close()
             })
             toggleOverlay(true)
         })
@@ -330,70 +330,15 @@ function mergeModConfiguration(o, n, nReq = false){
 
 async function validateSelectedAccount(){
     const selectedAcc = ConfigManager.getSelectedAccount()
-    if(selectedAcc != null){
-        const val = await AuthManager.validateSelected()
-        if(!val){
-            ConfigManager.removeAuthAccount(selectedAcc.uuid)
-            ConfigManager.save()
-            const accLen = Object.keys(ConfigManager.getAuthAccounts()).length
-            setOverlayContent(
-                Lang.queryJS('uibinder.validateAccount.failedMessageTitle'),
-                accLen > 0
-                    ? Lang.queryJS('uibinder.validateAccount.failedMessage', { 'account': selectedAcc.displayName })
-                    : Lang.queryJS('uibinder.validateAccount.failedMessageSelectAnotherAccount', { 'account': selectedAcc.displayName }),
-                Lang.queryJS('uibinder.validateAccount.loginButton'),
-                Lang.queryJS('uibinder.validateAccount.selectAnotherAccountButton')
-            )
-            setOverlayHandler(() => {
-
-                
-                loginOptionsViewOnLoginSuccess = getCurrentView()
-                loginOptionsViewOnLoginCancel = VIEWS.loginOptions
-
-                if(accLen > 0) {
-                    loginOptionsViewOnCancel = getCurrentView()
-                    loginOptionsViewCancelHandler = () => {
-                            ConfigManager.addMicrosoftAuthAccount(
-                                selectedAcc.uuid,
-                                selectedAcc.accessToken,
-                                selectedAcc.username,
-                                selectedAcc.expiresAt,
-                                selectedAcc.microsoft.access_token,
-                                selectedAcc.microsoft.refresh_token,
-                                selectedAcc.microsoft.expires_at
-                            )
-                        ConfigManager.save()
-                        validateSelectedAccount()
-                    }
-                    loginOptionsCancelEnabled(true)
-                } else {
-                    loginOptionsCancelEnabled(false)
-                }
-                toggleOverlay(false)
-                switchView(getCurrentView(), VIEWS.loginOptions)
-            })
-            setDismissHandler(() => {
-                if(accLen > 1){
-                    prepareAccountSelectionList()
-                    $('#overlayContent').fadeOut(250, () => {
-                        bindOverlayKeys(true, 'accountSelectContent', true)
-                        $('#accountSelectContent').fadeIn(250)
-                    })
-                } else {
-                    const accountsObj = ConfigManager.getAuthAccounts()
-                    const accounts = Array.from(Object.keys(accountsObj), v => accountsObj[v])
-                    // This function validates the account switch.
-                    setSelectedAccount(accounts[0].uuid)
-                    toggleOverlay(false)
-                }
-            })
-            toggleOverlay(true, accLen > 0)
-        } else {
-            return true
-        }
-    } else {
-        return true
-    }
+    if (!selectedAcc) return true
+    try {
+        if (await AuthManager.validateSelected()) return true
+    } catch (_) { /* Keep the account on temporary failure. */ }
+    if (ConfigManager.getSelectedAccount()?.uuid !== selectedAcc.uuid) return false
+    setOverlayContent('Session Microsoft', 'Impossible de verifier la session. Le compte est conserve. Verifiez votre connexion ou reconnectez-vous dans les parametres.', 'Fermer')
+    setOverlayHandler(() => toggleOverlay(false))
+    toggleOverlay(true)
+    return false
 }
 
 /**
@@ -430,17 +375,7 @@ async function initializeLauncher() {
         await showMainUI(data)
 
         try {
-            require('./assets/js/discordwrapper').initRPC(
-                {
-                    clientId: '1582735699562463274'
-                },
-                {
-                    shortId: 'Techno-Galaxy',
-                    largeImageKey: 'techno_galaxy',
-                    largeImageText: 'Techno-Galaxy'
-                },
-                'Dans le launcher'
-            )
+            await launcherAPI.discordStart()
         } catch (err) {
             console.error('[Discord]', err)
         }

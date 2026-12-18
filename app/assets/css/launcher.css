@@ -2666,17 +2666,26 @@ input:checked + .toggleSwitchSlider:before {
 
 #settingsMediaContainer {
     position: relative;
+    height: 46px;
+}
+#settingsMediaButton {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    cursor: pointer;
 }
 
 /* Settings icon colors. */
 #settingsSVG {
     stroke: #ffffff;
-    height: 15px;
+    height: 30px;
+    width: 32px;
 }
 .mediaButton:hover #settingsSVG,
 .mediaButton:focus #settingsSVG,
 .mediaButton:active #settingsSVG {
-    height: 23px;
+    height: 36px;
+    width: 38px;
 }
 
 /* Settings tooltip styles. */

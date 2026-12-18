@@ -1,6 +1,7 @@
 const fs        = require('fs-extra')
 const path      = require('path')
-const { ipcRenderer, shell } = require('electron')
+const { shell } = require('electron')
+const launcherAPI = require('./launcher-api')(require('electron').ipcRenderer)
 const { SHELL_OPCODE } = require('./ipcconstants')
 
 // Group #1: File Name (without .disabled, if any)
@@ -10,9 +11,7 @@ const MOD_REGEX = /^(.+(jar|zip|litemod))(?:\.(disabled))?$/
 const DISABLED_EXT = '.disabled'
 
 const SHADER_REGEX = /^(.+)\.zip$/
-const SHADER_OPTION = /shaderPack=(.+)/
 const SHADER_DIR = 'shaderpacks'
-const SHADER_CONFIG = 'optionsshaders.txt'
 
 /**
  * Validate that the given directory exists. If not, it is
@@ -97,7 +96,7 @@ exports.addDropinMods = function(files, modsdir) {
  */
 exports.deleteDropinMod = async function(modsDir, fullName){
 
-    const res = await ipcRenderer.invoke(SHELL_OPCODE.TRASH_ITEM, path.join(modsDir, fullName))
+    const res = await launcherAPI.trashMod(path.join(modsDir, fullName))
 
     if(!res.result) {
         shell.beep()
@@ -171,50 +170,6 @@ exports.scanForShaderpacks = function(instanceDir){
         }
     }
     return packsDiscovered
-}
-
-/**
- * Read the optionsshaders.txt file to locate the current
- * enabled pack. If the file does not exist, OFF is returned.
- * 
- * @param {string} instanceDir The path to the server instance directory.
- * 
- * @returns {string} The file name of the enabled shaderpack.
- */
-exports.getEnabledShaderpack = function(instanceDir){
-    exports.validateDir(instanceDir)
-
-    const optionsShaders = path.join(instanceDir, SHADER_CONFIG)
-    if(fs.existsSync(optionsShaders)){
-        const buf = fs.readFileSync(optionsShaders, {encoding: 'utf-8'})
-        const match = SHADER_OPTION.exec(buf)
-        if(match != null){
-            return match[1]
-        } else {
-            console.warn('WARNING: Shaderpack regex failed.')
-        }
-    }
-    return 'OFF'
-}
-
-/**
- * Set the enabled shaderpack.
- * 
- * @param {string} instanceDir The path to the server instance directory.
- * @param {string} pack the file name of the shaderpack.
- */
-exports.setEnabledShaderpack = function(instanceDir, pack){
-    exports.validateDir(instanceDir)
-
-    const optionsShaders = path.join(instanceDir, SHADER_CONFIG)
-    let buf
-    if(fs.existsSync(optionsShaders)){
-        buf = fs.readFileSync(optionsShaders, {encoding: 'utf-8'})
-        buf = buf.replace(SHADER_OPTION, `shaderPack=${pack}`)
-    } else {
-        buf = `shaderPack=${pack}`
-    }
-    fs.writeFileSync(optionsShaders, buf, {encoding: 'utf-8'})
 }
 
 /**

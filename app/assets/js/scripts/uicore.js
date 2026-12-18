@@ -6,7 +6,8 @@
  */
 // Requirements
 const $                              = require('jquery')
-const {ipcRenderer, shell, webFrame} = require('electron')
+const {shell, webFrame} = require('electron')
+const launcherAPI = require('./assets/js/launcher-api')(require('electron').ipcRenderer)
 const isDev                          = require('./assets/js/isdev')
 const { LoggerUtil }                 = require('helios-core')
 const Lang                           = require('./assets/js/langloader')
@@ -24,7 +25,7 @@ window.eval = global.eval = function () {
 }
 
 // Display warning when devtools window is opened.
-ipcRenderer.on('tg:devtools-opened', () => {
+launcherAPI.onDevToolsOpened(() => {
     console.log('%cThe console is dark and full of terrors.', 'color: white; -webkit-text-stroke: 4px #a02d2a; font-size: 60px; font-weight: bold')
     console.log('%cIf you\'ve been told to paste something here, you\'re being scammed.', 'font-size: 16px')
     console.log('%cUnless you know exactly what you\'re doing, close this window.', 'font-size: 16px')
@@ -37,7 +38,7 @@ webFrame.setVisualZoomLevelLimits(1, 1)
 // Initialize auto updates in production environments.
 let updateCheckListener
 if(!isDev){
-    ipcRenderer.on('autoUpdateNotification', (event, arg, info) => {
+    launcherAPI.onUpdate((arg, info) => {
         switch(arg){
             case 'checking-for-update':
                 loggerAutoUpdater.info('Checking for update..')
@@ -57,7 +58,7 @@ if(!isDev){
                 loggerAutoUpdater.info('Update ' + info.version + ' ready to be installed.')
                 settingsUpdateButtonStatus(Lang.queryJS('uicore.autoUpdate.installNowButton'), false, () => {
                     if(!isDev){
-                        ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
+                        launcherAPI.installUpdate()
                     }
                 })
                 showUpdateUI(info)
@@ -68,9 +69,9 @@ if(!isDev){
                 break
             case 'ready':
                 updateCheckListener = setInterval(() => {
-                    ipcRenderer.send('autoUpdateAction', 'checkForUpdate')
+                    launcherAPI.checkUpdate()
                 }, 1800000)
-                ipcRenderer.send('autoUpdateAction', 'checkForUpdate')
+                launcherAPI.checkUpdate()
                 break
             case 'realerror':
                 if(info != null && info.code != null){
@@ -100,7 +101,7 @@ if(!isDev){
  * @param {boolean} val The new allow prerelease value.
  */
 function changeAllowPrerelease(val){
-    ipcRenderer.send('autoUpdateAction', 'allowPrereleaseChange', val)
+    launcherAPI.allowPrerelease(val)
 }
 
 function showUpdateUI(info){
@@ -110,7 +111,7 @@ function showUpdateUI(info){
         /*setOverlayContent('Update Available', 'A new update for the launcher is available. Would you like to install now?', 'Install', 'Later')
         setOverlayHandler(() => {
             if(!isDev){
-                ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
+                launcherAPI.installUpdate()
             } else {
                 console.error('Cannot install updates in development environment.')
                 toggleOverlay(false)
@@ -138,14 +139,14 @@ document.addEventListener('readystatechange', function () {
         // Bind close button.
         Array.from(document.getElementsByClassName('fCb')).map((val) => {
             val.addEventListener('click', e => {
-                ipcRenderer.send('tg:window-action', 'close')
+                launcherAPI.close()
             })
         })
 
         // Bind restore down button.
         Array.from(document.getElementsByClassName('fRb')).map((val) => {
             val.addEventListener('click', e => {
-                ipcRenderer.send('tg:window-action', 'toggleMaximize')
+                launcherAPI.toggleMaximize()
                 document.activeElement.blur()
             })
         })
@@ -153,7 +154,7 @@ document.addEventListener('readystatechange', function () {
         // Bind minimize button.
         Array.from(document.getElementsByClassName('fMb')).map((val) => {
             val.addEventListener('click', e => {
-                ipcRenderer.send('tg:window-action', 'minimize')
+                launcherAPI.minimize()
                 document.activeElement.blur()
             })
         })
@@ -197,7 +198,7 @@ $(document).on('click', 'a[href^="http"]', function(event) {
             return
         }
 
-        shell.openExternal(url.href).catch(() => {
+        launcherAPI.openExternal(url.href).catch(() => {
             loggerUICore.warn('Impossible d ouvrir le lien externe.')
         })
     } catch(err) {
@@ -212,6 +213,6 @@ $(document).on('click', 'a[href^="http"]', function(event) {
  */
 document.addEventListener('keydown', function (e) {
     if((e.key === 'I' || e.key === 'i') && e.ctrlKey && e.shiftKey){
-        ipcRenderer.send('tg:devtools-toggle')
+        launcherAPI.toggleDevTools()
     }
 })
