@@ -36,7 +36,7 @@ async function decrypt(value) {
     if (!buffer.length || buffer.toString('base64') !== encoded) {
         throw new Error('Invalid encrypted token')
     }
-    const decrypted = await safeStorage.decryptStringAsync(buffer)
+    let decrypted; try { decrypted = await safeStorage.decryptStringAsync(buffer) } catch (err) { if (process.platform !== "linux" || !safeStorage.isEncryptionAvailable() || !SECURE_BACKENDS.includes(safeStorage.getSelectedStorageBackend())) throw err; decrypted = { result: safeStorage.decryptString(buffer) } }
     if (typeof decrypted.result !== 'string') throw new Error('Invalid decrypted token')
     return decrypted.result
 }
