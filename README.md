@@ -61,7 +61,7 @@ Une édition alternative de Techno-Galaxy utilisant Prism Launcher.
 
 ### 📥 Téléchargement
 
-Prochainement disponible.
+[Télécharger Techno-Galaxy — Édition Prism](https://github.com/xeptio-gif/Techno-Galaxy/releases/tag/prism-v1.0.0)
 
 ---
 
