@@ -324,14 +324,6 @@ settingsNavDone.onclick = () => {
 const msftLoginLogger = LoggerUtil.getLogger('Microsoft Login')
 const msftLogoutLogger = LoggerUtil.getLogger('Microsoft Logout')
 
-// Bind the add mojang account button.
-document.getElementById('settingsAddMojangAccount').onclick = (e) => {
-    switchView(getCurrentView(), VIEWS.login, 500, 500, () => {
-        loginViewOnCancel = VIEWS.settings
-        loginViewOnSuccess = VIEWS.settings
-        loginCancelEnabled(true)
-    })
-}
 
 // Bind the add microsoft account button.
 document.getElementById('settingsAddMicrosoftAccount').onclick = (e) => {
@@ -500,24 +492,6 @@ function processLogOut(val, isLastAccount){
         switchView(getCurrentView(), VIEWS.waiting, 500, 500, () => {
             ipcRenderer.send(MSFT_OPCODE.OPEN_LOGOUT, uuid, isLastAccount)
         })
-    } else {
-        AuthManager.removeMojangAccount(uuid).then(() => {
-            if(!isLastAccount && uuid === prevSelAcc.uuid){
-                const selAcc = ConfigManager.getSelectedAccount()
-                refreshAuthAccountSelected(selAcc.uuid)
-                updateSelectedAccount(selAcc)
-                validateSelectedAccount()
-            }
-            if(isLastAccount) {
-                loginOptionsCancelEnabled(false)
-                loginOptionsViewOnLoginSuccess = VIEWS.settings
-                loginOptionsViewOnLoginCancel = VIEWS.loginOptions
-                switchView(getCurrentView(), VIEWS.loginOptions)
-            }
-        })
-        $(parent).fadeOut(250, () => {
-            parent.remove()
-        })
     }
 }
 
@@ -601,7 +575,6 @@ function refreshAuthAccountSelected(uuid){
 }
 
 const settingsCurrentMicrosoftAccounts = document.getElementById('settingsCurrentMicrosoftAccounts')
-const settingsCurrentMojangAccounts = document.getElementById('settingsCurrentMojangAccounts')
 
 /**
  * Add auth account elements for each one stored in the authentication database.
@@ -615,7 +588,6 @@ function populateAuthAccounts(){
     const selectedUUID = ConfigManager.getSelectedAccount().uuid
 
     let microsoftAuthAccountStr = ''
-    let mojangAuthAccountStr = ''
 
     authKeys.forEach((val) => {
         const acc = authAccounts[val]
@@ -644,23 +616,17 @@ function populateAuthAccounts(){
             </div>
         </div>`
 
-        if(acc.type === 'microsoft') {
-            microsoftAuthAccountStr += accHtml
-        } else {
-            mojangAuthAccountStr += accHtml
-        }
+        if(acc.type === 'microsoft') { microsoftAuthAccountStr += accHtml }
 
     })
 
     settingsCurrentMicrosoftAccounts.innerHTML = microsoftAuthAccountStr
-    settingsCurrentMojangAccounts.innerHTML = mojangAuthAccountStr
 }
 
 /**
  * Prepare the accounts tab for display.
  */
 function prepareAccountsTab() {
-    prepareLocalProfileSettings()
     populateAuthAccounts()
     bindAuthAccountSelect()
     bindAuthAccountLogOut()
@@ -1567,69 +1533,3 @@ async function prepareSettings(first = false) {
 
 // Prepare the settings UI on startup.
 //prepareSettings(true)
-
-
-// TECHNO-GALAXY - GESTION DU PROFIL LOCAL
-
-function prepareLocalProfileSettings() {
-    const name = document.getElementById('settingsLocalProfileName')
-    const input = document.getElementById('settingsLocalProfileInput')
-    const save = document.getElementById('settingsLocalProfileSave')
-    const remove = document.getElementById('settingsLocalProfileDelete')
-    const status = document.getElementById('settingsLocalProfileStatus')
-    const activateLocal = document.getElementById('settingsLocalProfileActivate')
-    const activateOfficial = document.getElementById('settingsOfficialProfileActivate')
-    const activeType = document.getElementById('settingsActiveProfileType')
-    function syncProfileUI() { const local = ConfigManager.getActiveProfileType() === "local"; const account = ConfigManager.getSelectedAccount(); document.getElementById("avatarContainer").style.backgroundImage = "none"; updateSelectedAccount(local ? {displayName: ConfigManager.getLocalProfile().username} : account); setLaunchEnabled(!local && !!account && !!ConfigManager.getSelectedServer()); if (!local && !account) { loginOptionsCancelEnabled(false); loginOptionsViewOnLoginSuccess = VIEWS.landing; loginOptionsViewOnLoginCancel = VIEWS.loginOptions; switchView(getCurrentView(), VIEWS.loginOptions); } } function selectProfile(type) { try { ConfigManager.setActiveProfileType(type); syncProfileUI(); refresh(); status.style.color = '#77dd77'; status.textContent = 'Mode enregistre avec succes !' } catch(err) { status.style.color = '#ff7777'; status.textContent = err.message } }
-    activateLocal.onclick = () => selectProfile('local')
-    activateOfficial.onclick = () => selectProfile('official')
-
-    function refresh() {
-        const profile = ConfigManager.getLocalProfile()
-
-        name.textContent = profile?.username || 'Aucun profil local'
-        const mode = ConfigManager.getActiveProfileType()
-        activeType.textContent = 'Mode selectionne : ' + mode
-        activateLocal.disabled = !profile || mode === 'local'
-        activateOfficial.disabled = mode === 'official'
-        input.value = profile?.username || ''
-        remove.disabled = !profile
-        save.disabled = true
-        status.textContent = ''
-    }
-
-    input.oninput = () => {
-        const valid = /^[a-zA-Z0-9_]{3,16}$/.test(input.value)
-        save.disabled = !valid
-        status.style.color = '#ff7777'
-        status.textContent = valid || !input.value
-            ? ''
-            : 'Pseudonyme invalide (3 a 16 caracteres)'
-    }
-
-    save.onclick = () => {
-        try {
-            ConfigManager.setLocalProfile(input.value); syncProfileUI()
-            refresh()
-            status.style.color = '#77dd77'
-            status.textContent = 'Profil enregistre avec succes !'
-        } catch (err) {
-            status.style.color = '#ff7777'
-            status.textContent = err.message
-        }
-    }
-
-    remove.onclick = () => {
-        try {
-            ConfigManager.removeLocalProfile(); syncProfileUI()
-            refresh()
-            status.style.color = '#77dd77'
-            status.textContent = 'Profil supprime avec succes !'
-        } catch (err) {
-            status.style.color = '#ff7777'
-            status.textContent = err.message
-        }
-    }
-
-    refresh()
-}
