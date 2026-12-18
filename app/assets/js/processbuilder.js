@@ -73,7 +73,7 @@ class ProcessBuilder {
 
         // Hide access token
         const loggableArgs = [...args]
-        loggableArgs[loggableArgs.findIndex(x => x === this.authUser.accessToken)] = '**********'
+        for (let i = 0; i < loggableArgs.length; i++) { if (typeof loggableArgs[i] === 'string' && this.authUser.accessToken) { loggableArgs[i] = loggableArgs[i].split(this.authUser.accessToken).join('**********') } }
 
         logger.info('Launch Arguments:', loggableArgs)
 
