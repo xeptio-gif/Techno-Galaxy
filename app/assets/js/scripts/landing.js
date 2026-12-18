@@ -450,6 +450,7 @@ const GAME_LAUNCH_REGEX = /^\[.+\]: (?:MinecraftForge .+ Initialized|ModLauncher
 const MIN_LINGER = 5000
 
 async function dlAsync(login = true) {
+    let launchAccountUUID = null
 
     // Login parameter is temporary for debug purposes. Allows testing the validation/downloads without
     // launching the game.
@@ -473,6 +474,8 @@ async function dlAsync(login = true) {
 
     if(login) {
     const account = ConfigManager.getSelectedAccount()
+    if (ConfigManager.getActiveProfileType() === 'local') { showLaunchFailure('Connexion requise', 'Selectionnez un compte Minecraft officiel.'); return }
+    launchAccountUUID = account?.uuid
 
     if(!account) {
         showLaunchFailure(
@@ -605,6 +608,7 @@ if (await ForgeInstaller.needsForgeInstallation(serv)) {
 
     if(login) {
         const authUser = ConfigManager.getSelectedAccount()
+        if (!authUser || !launchAccountUUID || authUser.uuid !== launchAccountUUID || ConfigManager.getActiveProfileType() === 'local') { toggleLaunchArea(false); showLaunchFailure('Compte modifie', 'Veuillez relancer Minecraft avec le compte selectionne.'); return }
         loggerLaunchSuite.info(`Sending selected account (${authUser.displayName}) to ProcessBuilder.`)
         let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, require('../package.json').version)
         setLaunchDetails(Lang.queryJS('landing.dlAsync.launchingGame'))
