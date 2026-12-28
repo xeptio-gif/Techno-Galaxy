@@ -11,6 +11,30 @@
         <language>fr-fr</language>
 
         <item>
+            <title>Nouveau : Guide officiel Techno-Galaxy</title>
+            <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
+            <guid isPermaLink="false">techno-galaxy-guide-060</guid>
+            <pubDate>Mon, 28 Dec 2026 17:09:00 GMT</pubDate>
+            <dc:creator>Équipe Techno-Galaxy</dc:creator>
+            <slash:comments>0</slash:comments>
+            <description>Découvrez notre nouveau guide intégré au jeu !</description>
+            <content:encoded><![CDATA[
+                <h2>Le Guide Techno-Galaxy est disponible !</h2>
+                <p>Découvrez notre guide entièrement en français, directement dans Minecraft.</p>
+                <ul>
+                    <li>340 pages et 20 chapitres.</li>
+                    <li>Guide Create : industrie et automatisation.</li>
+                    <li>Guide Ad Astra : fusées et exploration spatiale.</li>
+                    <li>Recettes interactives et fiches illustrées.</li>
+                    <li>Livre offert automatiquement à chaque joueur.</li>
+                </ul>
+                <p>Vous pouvez également fabriquer le guide avec un livre et un lingot de cuivre.</p>
+                <p>Bonne exploration à tous !</p>
+                <p>L’équipe Techno-Galaxy.</p>
+            ]]></content:encoded>
+        </item>
+
+        <item>
             <title>🚀 Nouveaux mods disponibles !</title>
             <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
             <guid isPermaLink="false">techno-galaxy-news-002</guid>
