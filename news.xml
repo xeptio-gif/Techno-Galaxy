@@ -11,6 +11,57 @@
         <language>fr-fr</language>
 
         <item>
+            <title>🚀 Nouveaux mods disponibles !</title>
+            <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
+            <guid isPermaLink="false">techno-galaxy-news-002</guid>
+            <pubDate>Mon, 28 Dec 2026 13:00:00 GMT</pubDate>
+            <dc:creator>Équipe Techno-Galaxy</dc:creator>
+            <slash:comments>0</slash:comments>
+            <description>Découvrez les nouveautés de Techno-Galaxy.</description>
+            <content:encoded><![CDATA[
+
+                <h2>🚀 Nouveautés de Techno-Galaxy</h2>
+
+                <p>De nouveaux mods sont désormais disponibles pour améliorer
+                votre expérience de jeu sur le serveur !</p>
+
+                <h3>🎮 Graphismes et performances</h3>
+
+                <ul>
+                    <li><b>Embeddium :</b> optimisation des performances et des FPS.</li>
+                    <li><b>Oculus :</b> possibilité d'utiliser des shaders.</li>
+                </ul>
+
+                <h3>🎒 Sacs à dos</h3>
+
+                <ul>
+                    <li><b>Sophisticated Backpacks :</b> sacs à dos évolutifs avec différentes améliorations.</li>
+                    <li><b>Sophisticated Core :</b> bibliothèque nécessaire au fonctionnement des sacs à dos.</li>
+                </ul>
+
+                <h3>🎙️ Chat vocal de proximité</h3>
+
+                <p><b>Simple Voice Chat :</b> discutez directement avec les joueurs
+                à proximité dans Minecraft !</p>
+
+                <p>Appuyez sur la touche <b>V</b> pour configurer votre microphone
+                et accéder aux paramètres du chat vocal.</p>
+
+                <h3>📥 Installation automatique</h3>
+
+                <p>Redémarrez votre launcher Techno-Galaxy, puis cliquez sur
+                <b>Jouer</b>. Les nouveaux mods seront téléchargés automatiquement.</p>
+
+                <p>Aucune réinstallation du launcher n'est nécessaire.</p>
+
+                <p>Bon jeu à toutes et à tous !</p>
+
+                <p><b>L'équipe Techno-Galaxy.</b></p>
+
+            ]]></content:encoded>
+        </item>
+
+        <item>
             <title>Bienvenue sur Techno-Galaxy !</title>
             <link>https://github.com/xeptio-gif/Techno-Galaxy</link>
             <guid isPermaLink="false">techno-galaxy-news-001</guid>
